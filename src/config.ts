@@ -1,4 +1,10 @@
-import { Project } from "@/components/project-card";
+export interface Project {
+  name: string;
+  description: string;
+  url: string;
+  stars?: number;
+  tech: string[];
+}
 
 export interface LivePreviewProject {
   name: string;

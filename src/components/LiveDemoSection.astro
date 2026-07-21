@@ -1,0 +1,73 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import SectionTitle from "./SectionTitle.astro";
+import config from "@/config";
+---
+
+<section class="relative py-16">
+  <div class="container mx-auto px-4">
+    <SectionTitle title="Live Demo" />
+
+    {/* 横向滚动容器 */}
+    <div class="relative">
+      {/* 左侧渐变遮罩 */}
+      <div
+        class="pointer-events-none absolute left-0 top-0 z-10 h-full w-8 bg-gradient-to-r from-background to-transparent"
+      >
+      </div>
+
+      {/* 卡片容器 - 宽屏居中，窄屏可滚动 */}
+      <div
+        class="flex justify-center gap-4 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {
+          config.livePreviewProjects.map((project) => (
+            <div class="group relative w-[320px] flex-shrink-0 overflow-hidden rounded-2xl border bg-card transition-all duration-500 hover:shadow-2xl hover:shadow-orange-500/10">
+              {/* 顶部装饰线 */}
+              <div class="absolute left-0 top-0 z-10 h-1 w-0 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-500 group-hover:w-full" />
+
+              {/* iframe 预览区域 */}
+              <div class="relative h-[200px] w-full overflow-hidden bg-muted">
+                <iframe
+                  src={project.url}
+                  title={project.name}
+                  class="pointer-events-none h-[400px] w-[640px] origin-top-left scale-50 border-0"
+                  loading="lazy"
+                  sandbox="allow-scripts allow-same-origin"
+                />
+                {/* 悬停遮罩 */}
+                <div class="absolute inset-0 flex items-center justify-center bg-black/0 transition-all duration-300 group-hover:bg-black/40">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pointer-events-auto translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+                  >
+                    <Icon name="external-link" class="mr-2 h-4 w-4" />
+                    访问
+                  </Button>
+                </div>
+              </div>
+
+              {/* 卡片内容 */}
+              <div class="p-3">
+                <h3 class="text-base font-semibold transition-colors group-hover:text-orange-500">
+                  {project.name}
+                </h3>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      {/* 右侧渐变遮罩 */}
+      <div
+        class="pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-background to-transparent"
+      >
+      </div>
+    </div>
+  </div>
+</section>

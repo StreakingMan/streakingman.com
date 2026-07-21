@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+
+const currentYear = 2025;
+---
+
+<footer class="mt-auto border-t bg-muted/30">
+  <div class="container mx-auto px-4 py-6">
+    <div
+      class="flex flex-col items-center justify-between gap-4 sm:flex-row"
+    >
+      <div class="flex items-center gap-2 text-sm text-muted-foreground">
+        <span>© {currentYear} StreakingMan</span>
+        <span>·</span>
+        <span class="flex items-center gap-1">
+          Made with <Icon name="heart" class="h-3 w-3 fill-red-500 text-red-500" />
+          in Hangzhou
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a
+          href="https://github.com/StreakingMan"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Icon name="github" class="h-5 w-5" />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

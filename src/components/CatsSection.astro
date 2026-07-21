@@ -1,0 +1,87 @@
+---
+import SectionTitle from "./SectionTitle.astro";
+import Icon from "./Icon.astro";
+
+interface CatPhoto {
+  name: string;
+  image1?: string; // 第一张图（默认显示）
+  image2?: string; // 第二张图（hover 时显示）
+}
+
+const cats: CatPhoto[] = [
+  {
+    name: "雕猫",
+    image1: "/cats/diao-1.jpg",
+    image2: "/cats/diao-2.jpg",
+  },
+  {
+    name: "哦多茄",
+    image1: "/cats/odoja-1.jpg",
+    image2: "/cats/odoja-2.jpg",
+  },
+];
+---
+
+<section class="relative py-20">
+  {/* 猫脚印背景装饰 */}
+  <div class="absolute inset-0 -z-10">
+    <div class="absolute left-10 top-20 text-4xl opacity-5">🐾</div>
+    <div class="absolute right-20 top-40 text-3xl opacity-5">🐾</div>
+    <div class="absolute bottom-20 left-1/4 text-5xl opacity-5">🐾</div>
+    <div class="absolute bottom-40 right-1/3 text-4xl opacity-5">🐾</div>
+  </div>
+
+  <div class="container mx-auto px-4">
+    <SectionTitle title="我的猫" />
+
+    <div
+      class="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-8"
+    >
+      {
+        cats.map((cat) => {
+          const hasImages = cat.image1 && cat.image2;
+          return (
+            <div class="flex flex-col items-center gap-4">
+              {/* 圆形照片 */}
+              <div class="group relative h-48 w-48 overflow-hidden rounded-full border-4 border-orange-500/20 transition-all duration-300 hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/20 sm:h-56 sm:w-56">
+                {hasImages ? (
+                  <>
+                    {/* 默认图片 */}
+                    <img
+                      src={cat.image1}
+                      alt={cat.name}
+                      width="224"
+                      height="224"
+                      loading="lazy"
+                      class="absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-110 group-hover:opacity-0"
+                    />
+                    {/* Hover 图片 */}
+                    <img
+                      src={cat.image2}
+                      alt={`${cat.name} - hover`}
+                      width="224"
+                      height="224"
+                      loading="lazy"
+                      class="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-500 group-hover:scale-110 group-hover:opacity-100"
+                    />
+                  </>
+                ) : (
+                  /* 占位图 */
+                  <div class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-muted to-muted/50 text-muted-foreground">
+                    <Icon name="cat" class="h-16 w-16 opacity-30" />
+                    <Icon
+                      name="sparkles"
+                      class="h-4 w-4 animate-pulse text-orange-500/50"
+                    />
+                  </div>
+                )}
+              </div>
+              {/* 名字 */}
+              <span class="text-lg font-medium">{cat.name}</span>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

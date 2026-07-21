@@ -7,15 +7,9 @@
 /.pnp
 .pnp.js
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# astro
+dist/
+.astro/
 
 # misc
 .DS_Store

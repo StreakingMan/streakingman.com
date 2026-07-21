@@ -1,34 +1,48 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# streakingman.com
 
-## Getting Started
+个人站点 —— 主页 / 作品 / 知识库 / 博客 / 猫咪相册。
 
-First, run the development server:
+技术栈：**Astro 7** · Tailwind CSS 4 · Content Collections（Git 即 CMS）。
+阅读类页面 0 KB 框架 JS；WebGL 等炫技交互按需以 island 懒加载（规划中）。
+
+## 开发
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm install
+pnpm dev        # 本地开发 http://localhost:4321
+pnpm build      # 构建到 dist/
+pnpm preview    # 预览构建产物
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 目录结构
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```
+content/            # ← Obsidian 直接打开此目录编辑
+├─ garden/          # 知识笔记（短、原子化、双链）
+└─ blog/            # 长文
+src/
+├─ pages/           # 文件路由
+├─ layouts/         # Base（全局壳）/ Note（阅读排版）
+├─ components/      # 纯静态 .astro 组件
+├─ config.ts        # 作品 / 链接配置
+├─ content.config.ts# 内容集合 schema（Zod 强约束）
+└─ styles/global.css
+public/             # 静态资源（字体、猫咪图片）
+.claude/skills/distill/  # 蒸馏 skill：对话 → 知识笔记
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.tsx`.
+## 内容工作流
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+对话结束后执行 `/distill`，把值得沉淀的知识蒸馏为一篇 garden 笔记。
+`content.config.ts` 的 schema 强制 `summary` / `unknowns` / `questions` 三个
+字段——写不出一句话总结的笔记无法通过构建。AI 生成后必须人工过目并至少改一处。
 
-## Learn More
+## 重构进度
 
-To learn more about Next.js, take a look at the following resources:
+- [x] Phase 0：Astro 骨架 + 首页移植（0 JS）
+- [x] Phase 1：内容层 schema + 蒸馏 skill + garden/blog 列表与阅读页
+- [x] Phase 2：Pagefind 全文搜索、`llms.txt` / `llms-full.txt` 生成（知识图谱待做）
+- [ ] Phase 3：R3F 首页场景、作品页、猫咪相册（响应式 `<Image>` + lightbox）
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+> `pnpm build` 会依次执行 `astro build → pagefind --site dist → node scripts/gen-llms.mjs`。
+> 搜索索引在构建后生成，因此本地验证搜索需 `pnpm build && pnpm preview`（`pnpm dev` 下搜索为空属正常）。

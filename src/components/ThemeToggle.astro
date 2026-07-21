@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="inline-flex size-9 items-center justify-center rounded-md transition-all hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50"
+  aria-label="切换主题"
+>
+  <Icon name="sun" class="hidden h-4 w-4 transition-transform dark:block" />
+  <Icon name="moon" class="block h-4 w-4 transition-transform dark:hidden" />
+  <span class="sr-only">切换主题</span>
+</button>
+
+<script>
+  const btn = document.getElementById("theme-toggle");
+  btn?.addEventListener("click", () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  });
+</script>

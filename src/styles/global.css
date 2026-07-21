@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* SmileySans 得意黑字体 */
+/* SmileySans 得意黑字体 —— woff2 优先，避免浏览器下载更大的 otf/ttf */
 @font-face {
   font-family: "Smiley";
-  src: url("/fonts/SmileySans-Oblique.otf") format("opentype"),
-    url("/fonts/SmileySans-Oblique.ttf") format("truetype"),
+  src:
     url("/fonts/SmileySans-Oblique.ttf.woff2") format("woff2"),
-    url("/fonts/SmileySans-Oblique.otf.woff2") format("woff2");
+    url("/fonts/SmileySans-Oblique.otf") format("opentype"),
+    url("/fonts/SmileySans-Oblique.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -43,7 +43,8 @@
 
 /* 浮动动画 */
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -53,7 +54,8 @@
 
 /* 脉冲发光 */
 @keyframes pulse-glow {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 5px rgba(249, 115, 22, 0.3);
   }
   50% {
@@ -211,3 +213,65 @@
   }
 }
 
+/* 阅读排版 —— 极简、给人看优先。仅笔记/博客正文使用 */
+.prose {
+  @apply text-[1.05rem] leading-8 text-foreground/90;
+}
+.prose > * + * {
+  @apply mt-5;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply mb-3 mt-10 font-bold leading-tight text-foreground scroll-mt-20;
+}
+.prose h1 {
+  @apply text-3xl;
+}
+.prose h2 {
+  @apply text-2xl;
+}
+.prose h3 {
+  @apply text-xl;
+}
+.prose h4 {
+  @apply text-lg;
+}
+.prose a {
+  @apply font-medium text-orange-500 underline decoration-orange-500/30 underline-offset-4 transition-colors hover:decoration-orange-500;
+}
+.prose ul {
+  @apply list-disc pl-6;
+}
+.prose ol {
+  @apply list-decimal pl-6;
+}
+.prose li + li {
+  @apply mt-1.5;
+}
+.prose blockquote {
+  @apply border-l-4 border-orange-500/40 pl-4 italic text-muted-foreground;
+}
+.prose code {
+  @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em] font-normal;
+}
+.prose pre {
+  @apply overflow-x-auto rounded-xl border bg-muted/60 p-4 text-sm;
+}
+.prose pre code {
+  @apply bg-transparent p-0;
+}
+.prose img {
+  @apply rounded-xl border;
+}
+.prose hr {
+  @apply my-10 border-border;
+}
+.prose table {
+  @apply w-full border-collapse text-sm;
+}
+.prose th,
+.prose td {
+  @apply border px-3 py-2 text-left;
+}

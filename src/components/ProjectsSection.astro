@@ -1,0 +1,87 @@
+---
+import SectionTitle from "./SectionTitle.astro";
+import Badge from "./Badge.astro";
+import Icon from "./Icon.astro";
+import { cn } from "@/lib/utils";
+import config from "@/config";
+---
+
+<section class="relative py-20">
+  <div class="container mx-auto px-4">
+    <SectionTitle title="开源项目" />
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {
+        config.projects.map((project, index) => (
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group block"
+            style={`animation-delay: ${index * 100}ms`}
+          >
+            <div class="relative h-full overflow-hidden rounded-2xl border bg-card p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/10">
+              {/* 悬停时的渐变背景 */}
+              <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-purple-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+              {/* 顶部装饰线 */}
+              <div class="absolute left-0 top-0 h-1 w-0 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-500 group-hover:w-full" />
+
+              <div class="relative">
+                {/* 标题行 */}
+                <div class="mb-4 flex items-start justify-between">
+                  <div class="flex items-center gap-2">
+                    <Icon
+                      name="github"
+                      class="h-5 w-5 text-muted-foreground"
+                    />
+                    <h3 class="text-lg font-semibold transition-colors group-hover:text-orange-500">
+                      {project.name}
+                    </h3>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    {project.stars && (
+                      <div class="flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-0.5 text-sm">
+                        <Icon
+                          name="star"
+                          class="h-3.5 w-3.5 fill-yellow-500 text-yellow-500"
+                        />
+                        <span class="font-medium text-yellow-600 dark:text-yellow-400">
+                          {project.stars}
+                        </span>
+                      </div>
+                    )}
+                    <Icon
+                      name="external-link"
+                      class="h-4 w-4 text-muted-foreground opacity-0 transition-all group-hover:opacity-100"
+                    />
+                  </div>
+                </div>
+
+                {/* 描述 */}
+                <p class="mb-4 line-clamp-2 text-sm text-muted-foreground">
+                  {project.description}
+                </p>
+
+                {/* 技术标签 */}
+                <div class="flex flex-wrap gap-1.5">
+                  {project.tech.map((t) => (
+                    <Badge
+                      variant="secondary"
+                      class={cn(
+                        "text-xs transition-all duration-300",
+                        "group-hover:bg-orange-500/10 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+                      )}
+                    >
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

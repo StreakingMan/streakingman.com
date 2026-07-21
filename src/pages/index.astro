@@ -1,0 +1,31 @@
+---
+import Base from "@/layouts/Base.astro";
+import Hero from "@/components/Hero.astro";
+import SkillsSection from "@/components/SkillsSection.astro";
+import LiveDemoSection from "@/components/LiveDemoSection.astro";
+import ProjectsSection from "@/components/ProjectsSection.astro";
+import CatsSection from "@/components/CatsSection.astro";
+import Footer from "@/components/Footer.astro";
+---
+
+<Base>
+  <div class="flex min-h-screen flex-col">
+    {/* Hero 区域 */}
+    <Hero />
+
+    {/* 技能模块 */}
+    <SkillsSection />
+
+    {/* Live Demo */}
+    <LiveDemoSection />
+
+    {/* 开源项目 */}
+    <ProjectsSection />
+
+    {/* 猫咪模块 */}
+    <CatsSection />
+
+    {/* 页脚 */}
+    <Footer />
+  </div>
+</Base>

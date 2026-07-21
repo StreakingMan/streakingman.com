@@ -42,7 +42,7 @@ public/             # 静态资源（字体、猫咪图片）
 - [x] Phase 0：Astro 骨架 + 首页移植（0 JS）
 - [x] Phase 1：内容层 schema + 蒸馏 skill + garden/blog 列表与阅读页
 - [x] Phase 2：Pagefind 全文搜索、`llms.txt` / `llms-full.txt` 生成（知识图谱待做）
-- [ ] Phase 3：R3F 首页场景、作品页、猫咪相册（响应式 `<Image>` + lightbox）
+- [x] Phase 3：R3F 首页场景（`client:only` island）、`/projects` 作品页、`/cats` 相册（Astro `<Image>` 响应式 + `<dialog>` lightbox）；字体 Fonts API 迁移待做
 
 > `pnpm build` 会依次执行 `astro build → pagefind --site dist → node scripts/gen-llms.mjs`。
 > 搜索索引在构建后生成，因此本地验证搜索需 `pnpm build && pnpm preview`（`pnpm dev` 下搜索为空属正常）。

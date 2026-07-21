@@ -1,0 +1,18 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteNav from "@/components/SiteNav.astro";
+import Footer from "@/components/Footer.astro";
+import ProjectsSection from "@/components/ProjectsSection.astro";
+import LiveDemoSection from "@/components/LiveDemoSection.astro";
+---
+
+<Base title="作品" description="开源项目与可在线体验的 Live Demo。">
+  <div class="flex min-h-screen flex-col">
+    <SiteNav />
+    <main class="flex-1">
+      <ProjectsSection />
+      <LiveDemoSection />
+    </main>
+    <Footer />
+  </div>
+</Base>

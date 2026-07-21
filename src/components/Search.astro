@@ -1,0 +1,45 @@
+---
+// Pagefind 搜索：默认 UI（vanilla JS，无框架依赖），仅在本页加载。
+// 索引在 `astro build && pagefind --site dist` 之后生成于 /pagefind/，
+// 因此 dev 模式下搜索为空属正常——需先 build。
+---
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<div id="search" class="pf-search"></div>
+
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) return; // dev 模式下索引不存在时静默降级
+    new window.PagefindUI({
+      element: "#search",
+      showSubResults: true,
+      showImages: false,
+      excerptLength: 20,
+      translations: {
+        placeholder: "搜索笔记与文章…",
+        clear_search: "清除",
+        load_more: "加载更多",
+        search_label: "站内搜索",
+        zero_results: "没有找到「[SEARCH_TERM]」相关内容",
+        many_results: "找到 [COUNT] 条「[SEARCH_TERM]」结果",
+        one_result: "找到 [COUNT] 条「[SEARCH_TERM]」结果",
+        searching: "搜索「[SEARCH_TERM]」中…",
+      },
+    });
+  });
+</script>
+
+<style is:global>
+  /* 让 Pagefind UI 跟随站点主题（明/暗自适应）与橙色强调 */
+  .pf-search {
+    --pagefind-ui-primary: #f97316;
+    --pagefind-ui-text: var(--foreground);
+    --pagefind-ui-background: var(--background);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--muted);
+    --pagefind-ui-font: inherit;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 0.75rem;
+  }
+</style>

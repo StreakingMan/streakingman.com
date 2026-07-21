@@ -5,6 +5,7 @@ import SiteNav from "@/components/SiteNav.astro";
 import Footer from "@/components/Footer.astro";
 import SectionTitle from "@/components/SectionTitle.astro";
 import Search from "@/components/Search.astro";
+import GraphView from "@/components/GraphView.astro";
 
 const notes = (
   await getCollection("garden", ({ data }) =>
@@ -37,6 +38,9 @@ const fmt = (d: Date) =>
       <div class="mx-auto mb-12 max-w-2xl">
         <Search />
       </div>
+
+      {/* 知识图谱（related 双链，静态 SVG） */}
+      <GraphView />
 
       {
         notes.length === 0 ? (

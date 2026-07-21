@@ -1,0 +1,102 @@
+---
+// 知识图谱：用 garden 笔记的 related 双链构建。构建期计算布局，
+// 输出静态 SVG（0 JS）；每个节点是指向笔记的原生链接。
+import { getCollection } from "astro:content";
+
+const notes = await getCollection("garden", ({ data }) =>
+  import.meta.env.PROD ? !data.draft : true
+);
+
+const idIndex = new Map(notes.map((n, i) => [n.id, i]));
+
+// 收集去重后的边（无向）
+const seen = new Set<string>();
+const edges: [number, number][] = [];
+for (const n of notes) {
+  for (const rel of n.data.related) {
+    if (!idIndex.has(rel)) continue;
+    const key = [n.id, rel].sort().join("__");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push([idIndex.get(n.id)!, idIndex.get(rel)!]);
+  }
+}
+
+// 确定性圆形布局
+const W = 640;
+const H = 380;
+const cx = W / 2;
+const cy = H / 2;
+const R = Math.min(W, H) / 2 - 80;
+const N = notes.length;
+const pos = notes.map((_, i): [number, number] => {
+  if (N === 1) return [cx, cy];
+  const ang = (i / N) * Math.PI * 2 - Math.PI / 2;
+  return [cx + Math.cos(ang) * R, cy + Math.sin(ang) * R];
+});
+
+const clip = (s: string, n = 12) => (s.length > n ? s.slice(0, n) + "…" : s);
+
+// 只有 2 个及以上节点时才显示图谱
+const show = N >= 2;
+---
+
+{
+  show && (
+    <details class="graph mx-auto mb-12 max-w-2xl rounded-2xl border bg-card p-4">
+      <summary class="cursor-pointer select-none text-sm font-medium text-muted-foreground">
+        🕸️ 知识图谱（{N} 个节点 · {edges.length} 条关联）
+      </summary>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        class="mt-4 h-auto w-full"
+        role="img"
+        aria-label="知识笔记关联图谱"
+      >
+        {edges.map(([a, b]) => (
+          <line
+            x1={pos[a][0]}
+            y1={pos[a][1]}
+            x2={pos[b][0]}
+            y2={pos[b][1]}
+            class="edge"
+          />
+        ))}
+        {notes.map((n, i) => (
+          <a href={`/garden/${n.id}`} class="node">
+            <circle cx={pos[i][0]} cy={pos[i][1]} r="9" />
+            <text x={pos[i][0]} y={pos[i][1] + 26} text-anchor="middle">
+              {clip(n.data.title)}
+            </text>
+          </a>
+        ))}
+      </svg>
+    </details>
+  )
+}
+
+<style>
+  .edge {
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+  .node circle {
+    fill: #f97316;
+    transition:
+      r 0.2s ease,
+      fill 0.2s ease;
+  }
+  .node text {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+    transition: fill 0.2s ease;
+  }
+  .node:hover circle {
+    r: 13;
+    fill: #fb923c;
+  }
+  .node:hover text {
+    fill: var(--foreground);
+    font-weight: 600;
+  }
+</style>

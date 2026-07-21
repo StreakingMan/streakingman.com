@@ -1,5 +1,6 @@
 ---
 import "@/styles/global.css";
+import { Font } from "astro:assets";
 
 interface Props {
   title?: string;
@@ -28,6 +29,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 
+    {/* 自托管字体：注入 @font-face + 预加载 + 回退度量 */}
+    <Font cssVariable="--font-smiley" preload />
+
     {/* 无闪烁暗色模式：在首帧渲染前决定主题 */}
     <script is:inline>
       (() => {
@@ -43,7 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body
     class="min-h-screen bg-background font-sans antialiased"
-    style="font-family: Smiley, sans-serif;"
+    style="font-family: var(--font-smiley), sans-serif;"
   >
     <slot />
   </body>

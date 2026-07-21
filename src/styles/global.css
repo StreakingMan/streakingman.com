@@ -1,15 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* SmileySans 得意黑字体 —— woff2 优先，避免浏览器下载更大的 otf/ttf */
-@font-face {
-  font-family: "Smiley";
-  src:
-    url("/fonts/SmileySans-Oblique.ttf.woff2") format("woff2"),
-    url("/fonts/SmileySans-Oblique.otf") format("opentype"),
-    url("/fonts/SmileySans-Oblique.ttf") format("truetype");
-  font-display: swap;
-}
+/* SmileySans 得意黑字体由 Astro Fonts API 注入（astro.config.mjs 的 fonts + Base.astro 的 <Font>），
+   通过 CSS 变量 --font-smiley 使用，自动预加载并对齐回退字体度量以降低 CLS */
 
 @custom-variant dark (&:is(.dark *));
 

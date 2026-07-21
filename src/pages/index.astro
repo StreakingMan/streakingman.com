@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import HeroScene from "@/islands/HeroScene";
 import Hero from "@/components/Hero.astro";
 import SkillsSection from "@/components/SkillsSection.astro";
 import LiveDemoSection from "@/components/LiveDemoSection.astro";
@@ -10,8 +11,15 @@ import Footer from "@/components/Footer.astro";
 
 <Base>
   <div class="flex min-h-screen flex-col">
-    {/* Hero 区域 */}
-    <Hero />
+    {/* Hero 区域：R3F 场景做背景，文字永远静态渲染在上层，WebGL 加载失败也不影响可读性 */}
+    <div class="relative overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 opacity-70">
+        <HeroScene client:only="react" />
+      </div>
+      <div class="relative z-10">
+        <Hero />
+      </div>
+    </div>
 
     {/* 技能模块 */}
     <SkillsSection />

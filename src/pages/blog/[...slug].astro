@@ -1,0 +1,33 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Note from "@/layouts/Note.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Note
+  title={post.data.title}
+  description={post.data.description}
+  created={post.data.created}
+  updated={post.data.updated}
+  tags={post.data.tags}
+  backHref="/blog"
+  backLabel="博客"
+>
+  <Content />
+</Note>

@@ -1,0 +1,95 @@
+---
+import Base from "./Base.astro";
+import SiteNav from "@/components/SiteNav.astro";
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  created?: Date;
+  updated?: Date;
+  tags?: string[];
+  tagBase?: string; // 提供则标签渲染为链接，否则纯文本
+  backHref: string;
+  backLabel: string;
+}
+
+const {
+  title,
+  description,
+  created,
+  updated,
+  tags,
+  tagBase,
+  backHref,
+  backLabel,
+} = Astro.props;
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+---
+
+<Base title={title} description={description}>
+  <div class="flex min-h-screen flex-col">
+    <SiteNav />
+
+    <main class="container mx-auto flex-1 px-4 py-10">
+      <article class="mx-auto max-w-2xl" data-pagefind-body>
+        <a
+          href={backHref}
+          data-pagefind-ignore
+          class="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-orange-500"
+        >
+          <Icon name="arrow-left" class="h-4 w-4" />
+          {backLabel}
+        </a>
+
+        <header class="mb-8">
+          <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <div
+            class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground"
+          >
+            {created && <time datetime={created.toISOString()}>{fmt(created)}</time>}
+            {
+              updated && (
+                <span>· 更新于 {fmt(updated)}</span>
+              )
+            }
+            {
+              tags && tags.length > 0 && (
+                <span class="flex flex-wrap gap-1.5">
+                  {tags.map((t) =>
+                    tagBase ? (
+                      <a
+                        href={`${tagBase}${t}`}
+                        class="rounded-full bg-muted px-2 py-0.5 text-xs transition-colors hover:bg-orange-500/10 hover:text-orange-500"
+                      >
+                        #{t}
+                      </a>
+                    ) : (
+                      <span class="rounded-full bg-muted px-2 py-0.5 text-xs">
+                        #{t}
+                      </span>
+                    )
+                  )}
+                </span>
+              )
+            }
+          </div>
+        </header>
+
+        <slot name="summary" />
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        <slot name="after" />
+      </article>
+    </main>
+  </div>
+</Base>

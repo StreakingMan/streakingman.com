@@ -1,0 +1,38 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+const links = [
+  { href: "/", label: "首页" },
+  { href: "/garden", label: "知识库" },
+  { href: "/blog", label: "博客" },
+];
+
+const current = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? current === "/" : current.startsWith(href);
+---
+
+<header
+  class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+>
+  <nav class="container mx-auto flex h-14 items-center justify-between px-4">
+    <div class="flex items-center gap-1">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-orange-500",
+              isActive(link.href)
+                ? "text-orange-500"
+                : "text-muted-foreground",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+    <ThemeToggle />
+  </nav>
+</header>

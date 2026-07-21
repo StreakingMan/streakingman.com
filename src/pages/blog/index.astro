@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import SiteNav from "@/components/SiteNav.astro";
+import Footer from "@/components/Footer.astro";
+import SectionTitle from "@/components/SectionTitle.astro";
+
+const posts = (
+  await getCollection("blog", ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true
+  )
+).sort((a, b) => b.data.created.valueOf() - a.data.created.valueOf());
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+---
+
+<Base title="博客" description="长文、随笔、总结。">
+  <div class="flex min-h-screen flex-col">
+    <SiteNav />
+
+    <main class="container mx-auto flex-1 px-4 py-12">
+      <SectionTitle title="博客" subtitle="长文与随笔" />
+
+      {
+        posts.length === 0 ? (
+          <p class="text-center text-muted-foreground">还没有文章。</p>
+        ) : (
+          <ul class="mx-auto max-w-2xl space-y-6">
+            {posts.map((post) => (
+              <li>
+                <a href={`/blog/${post.id}`} class="group block">
+                  <div class="rounded-2xl border bg-card p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-lg hover:shadow-orange-500/5">
+                    <div class="flex items-baseline justify-between gap-4">
+                      <h3 class="text-lg font-semibold transition-colors group-hover:text-orange-500">
+                        {post.data.title}
+                      </h3>
+                      <time class="shrink-0 text-xs text-muted-foreground">
+                        {fmt(post.data.created)}
+                      </time>
+                    </div>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                      {post.data.description}
+                    </p>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </main>
+
+    <Footer />
+  </div>
+</Base>

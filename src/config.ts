@@ -58,8 +58,8 @@ const config: Config = {
     },
     {
       name: "streakingman.github.io",
-      description: "个人技术博客，沉淀知识，随笔总结，记录各种炫酷的东西",
-      url: "https://blog.streakingman.com",
+      description: "早期个人技术博客（Jekyll），内容后续迁入本站知识库/博客",
+      url: "https://github.com/StreakingMan/streakingman.github.io",
       stars: 5,
       tech: ["Jekyll", "HTML"],
     },
@@ -100,14 +100,11 @@ const config: Config = {
       name: "Todo 应用",
       url: "https://todo.streakingman.com",
     },
-    {
-      name: "个人博客",
-      url: "https://blog.streakingman.com",
-    },
   ],
   social: {
     github: "https://github.com/StreakingMan",
-    blog: "https://blog.streakingman.com",
+    // 博客已并入本仓库，指向站内 /blog（旧域名 blog.streakingman.com 做重定向）
+    blog: "/blog",
   },
 };
 

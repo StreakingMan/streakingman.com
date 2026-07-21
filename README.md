@@ -48,7 +48,7 @@ public/                  # 原样资源（favicon、ads.txt）
 - [x] Phase 1：内容层 schema + 蒸馏 skill + garden/blog 列表与阅读页
 - [x] Phase 2：Pagefind 全文搜索、`llms.txt` / `llms-full.txt` 生成、知识图谱（`/garden` 静态 SVG）
 - [x] Phase 3：R3F 首页场景（`client:only` island）、`/projects` 作品页、`/cats` 相册（Astro `<Image>` + `<dialog>` lightbox）、字体迁移到 Astro Fonts API
-- [ ] 收尾：部署（见下）+ 旧 URL 重定向（本次无路由变更，无需映射）
+- [ ] 收尾：部署（见下）+ `blog.streakingman.com` 301 重定向到 `/blog`（历史文章后续迁入 `content/blog/`）
 
 > `pnpm build` 会依次执行 `astro build → pagefind --site dist → node scripts/gen-llms.mjs`。
 > 搜索索引在构建后生成，因此本地验证搜索需 `pnpm build && pnpm preview`（`pnpm dev` 下搜索为空属正常）。
@@ -65,5 +65,7 @@ public/                  # 原样资源（favicon、ads.txt）
 > 注意：`.npmrc` 将 registry 指向 npmmirror（国内加速）。在海外 CI（如 Vercel）上
 > 若拉包变慢或失败，可在部署环境覆盖为官方 registry。
 
-**旧 URL 重定向**：旧站仅有单页 `/`，新站保留 `/` 并新增路由，无路径变更或删除，
-因此无需 301 映射；博客 `blog.streakingman.com` 为独立站点，不受影响。
+**内容与域名收敛**：知识库与博客统一在本仓库维护（`/garden`、`/blog`），不再依赖
+外部博客。主站旧站仅单页 `/`，新站保留 `/` 并新增路由，无需内部映射。原博客域名
+`blog.streakingman.com` 的历史文章后续迁入 `content/blog/`，域名本身在 DNS/托管层
+做 301 重定向到 `https://streakingman.com/blog`。

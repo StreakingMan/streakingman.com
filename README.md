@@ -2,8 +2,9 @@
 
 个人站点 —— 主页 / 作品 / 知识库 / 博客 / 猫咪相册。
 
-技术栈：**Astro 7** · Tailwind CSS 4 · Content Collections（Git 即 CMS）。
-阅读类页面 0 KB 框架 JS；WebGL 等炫技交互按需以 island 懒加载（规划中）。
+技术栈：**Astro 7** · Tailwind CSS 4 · Content Collections（Git 即 CMS）·
+Pagefind 全文搜索 · React 19 + react-three-fiber（首页 WebGL island）。
+阅读类页面 0 KB 框架 JS；WebGL 仅首页、以 `client:only` island 加载，独立 chunk。
 
 ## 开发
 
@@ -21,13 +22,17 @@ content/            # ← Obsidian 直接打开此目录编辑
 ├─ garden/          # 知识笔记（短、原子化、双链）
 └─ blog/            # 长文
 src/
-├─ pages/           # 文件路由
+├─ pages/           # 文件路由（/, /projects, /garden, /blog, /cats）
 ├─ layouts/         # Base（全局壳）/ Note（阅读排版）
-├─ components/      # 纯静态 .astro 组件
+├─ components/      # 纯静态 .astro 组件（含 Search / GraphView）
+├─ islands/         # 需客户端 JS 的组件（HeroScene R3F）
+├─ assets/          # 构建期优化的资源（fonts / cats 图片）
+├─ data/            # 结构化数据（cats）
 ├─ config.ts        # 作品 / 链接配置
 ├─ content.config.ts# 内容集合 schema（Zod 强约束）
 └─ styles/global.css
-public/             # 静态资源（字体、猫咪图片）
+scripts/gen-llms.mjs     # 构建后生成 llms.txt / llms-full.txt
+public/                  # 原样资源（favicon、ads.txt）
 .claude/skills/distill/  # 蒸馏 skill：对话 → 知识笔记
 ```
 
@@ -41,8 +46,24 @@ public/             # 静态资源（字体、猫咪图片）
 
 - [x] Phase 0：Astro 骨架 + 首页移植（0 JS）
 - [x] Phase 1：内容层 schema + 蒸馏 skill + garden/blog 列表与阅读页
-- [x] Phase 2：Pagefind 全文搜索、`llms.txt` / `llms-full.txt` 生成（知识图谱待做）
-- [x] Phase 3：R3F 首页场景（`client:only` island）、`/projects` 作品页、`/cats` 相册（Astro `<Image>` 响应式 + `<dialog>` lightbox）；字体 Fonts API 迁移待做
+- [x] Phase 2：Pagefind 全文搜索、`llms.txt` / `llms-full.txt` 生成、知识图谱（`/garden` 静态 SVG）
+- [x] Phase 3：R3F 首页场景（`client:only` island）、`/projects` 作品页、`/cats` 相册（Astro `<Image>` + `<dialog>` lightbox）、字体迁移到 Astro Fonts API
+- [ ] 收尾：部署（见下）+ 旧 URL 重定向（本次无路由变更，无需映射）
 
 > `pnpm build` 会依次执行 `astro build → pagefind --site dist → node scripts/gen-llms.mjs`。
 > 搜索索引在构建后生成，因此本地验证搜索需 `pnpm build && pnpm preview`（`pnpm dev` 下搜索为空属正常）。
+
+## 部署
+
+纯静态站，产物为 `dist/`，无需 SSR 适配器。
+
+**Vercel**：框架预设选 Astro；Build Command `pnpm build`，Output `dist`。
+`pagefind` / `sharp` 为 devDependencies，会在构建时自动安装。
+
+**Cloudflare Pages**：Build Command `pnpm build`，Output directory `dist`。
+
+> 注意：`.npmrc` 将 registry 指向 npmmirror（国内加速）。在海外 CI（如 Vercel）上
+> 若拉包变慢或失败，可在部署环境覆盖为官方 registry。
+
+**旧 URL 重定向**：旧站仅有单页 `/`，新站保留 `/` 并新增路由，无路径变更或删除，
+因此无需 301 映射；博客 `blog.streakingman.com` 为独立站点，不受影响。

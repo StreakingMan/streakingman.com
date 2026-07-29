@@ -6,22 +6,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 跳跃动画 */
-@keyframes jump {
-  0% {
-    transform: translateY(0);
-  }
-  10% {
-    transform: translateY(-50%);
-  }
-  20% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
 /* 渐入动画 */
 @keyframes fade-in-up {
   from {
@@ -34,57 +18,9 @@
   }
 }
 
-/* 浮动动画 */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* 脉冲发光 */
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 5px rgba(249, 115, 22, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(249, 115, 22, 0.6);
-  }
-}
-
-/* 渐变背景动画 */
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 /* 动画类 */
 .animate-fade-in-up {
   animation: fade-in-up 0.6s ease-out forwards;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 3s ease infinite;
 }
 
 @theme inline {

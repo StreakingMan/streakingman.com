@@ -8,7 +8,12 @@ import tailwindcss from "@tailwindcss/vite";
 // https://astro.build/config
 export default defineConfig({
   site: "https://streakingman.com",
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    // /frag/*（正文片段）与 /content/*（JSON 端点）仅供 3D 世界内部消费，不进 sitemap
+    sitemap({ filter: (page) => !page.includes("/frag/") && !page.includes("/content/") }),
+  ],
   // 自托管字体：构建期优化 + 自动预加载 + 回退字体度量（降低 CLS）
   fonts: [
     {

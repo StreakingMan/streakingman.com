@@ -1,14 +1,12 @@
----
-import SectionTitle from "./SectionTitle.astro";
-import { cn } from "@/lib/utils";
+export type SkillSize = "xl" | "lg" | "md" | "sm" | "xs";
 
-interface Skill {
+export interface Skill {
   name: string;
-  size: "xl" | "lg" | "md" | "sm" | "xs";
+  size: SkillSize;
   color: string;
 }
 
-const skills: Skill[] = [
+export const skills: Skill[] = [
   // 主力技能 - 最大
   { name: "TypeScript", size: "xl", color: "from-blue-500 to-blue-600" },
   { name: "React", size: "xl", color: "from-cyan-400 to-blue-500" },
@@ -37,46 +35,10 @@ const skills: Skill[] = [
   { name: "Electron", size: "xs", color: "from-blue-300 to-blue-500" },
 ];
 
-const sizeClasses = {
+export const skillSizeClasses: Record<SkillSize, string> = {
   xl: "text-4xl sm:text-5xl font-bold px-6 py-3",
   lg: "text-2xl sm:text-3xl font-bold px-5 py-2.5",
   md: "text-xl sm:text-2xl font-semibold px-4 py-2",
   sm: "text-base sm:text-lg font-medium px-3 py-1.5",
   xs: "text-sm font-medium px-2.5 py-1",
 };
----
-
-<section class="relative py-20">
-  {/* 背景装饰 */}
-  <div
-    class="absolute inset-0 -z-10 bg-gradient-to-b from-muted/50 to-transparent"
-  >
-  </div>
-
-  <div class="container mx-auto px-4">
-    <SectionTitle title="我的技能" />
-
-    {/* 词云布局 - 限制最大宽度让大屏更紧凑 */}
-    <div class="mx-auto max-w-3xl">
-      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        {
-          skills.map((skill, index) => (
-            <div style={`animation-delay: ${index * 50}ms`}>
-              <span
-                class={cn(
-                  "inline-block cursor-default rounded-full bg-gradient-to-r text-white transition-all duration-300",
-                  "hover:scale-110 hover:shadow-lg hover:shadow-current/20",
-                  "animate-fade-in-up",
-                  sizeClasses[skill.size],
-                  skill.color
-                )}
-              >
-                {skill.name}
-              </span>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-</section>

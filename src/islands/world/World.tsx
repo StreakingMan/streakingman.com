@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import JourneyControls, { dockView } from "./JourneyControls";
 import Sky from "./scene/Sky";
 import Valley from "./scene/Valley";
+import HollywoodSign from "./scene/HollywoodSign";
 import Vegetation from "./scene/Vegetation";
 import Animals from "./scene/Animals";
 import Effects from "./scene/Effects";
@@ -116,15 +117,18 @@ export default function World() {
   return (
     <div className="dark fixed inset-0 z-40 bg-[#0b1026]">
       <Canvas
+        shadows="percentage"
         dpr={[1, 1.5]}
-        camera={{ position: EXPLORE_CAM, fov: 50, near: 0.1, far: 500 }}
+        camera={{ position: EXPLORE_CAM, fov: 42, near: 0.1, far: 500 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
-        <fog attach="fog" args={["#3b1d4f", 45, 175]} />
+        {/* FogExp2 大气透视：密度/颜色由昼夜系统驱动（见 Sky 的 DayNightRig） */}
+        <fogExp2 attach="fog" args={["#141c33", 0.005]} />
 
         <Suspense fallback={null}>
           <Sky />
           <Valley />
+          <HollywoodSign />
           <Vegetation />
           <Animals />
 

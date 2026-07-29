@@ -4,11 +4,11 @@ import * as THREE from "three";
 import { SimplexNoise } from "three/examples/jsm/math/SimplexNoise.js";
 
 const WATER_MAT = {
-  color: "#0c4a6e",
-  emissive: "#f97316",
-  emissiveIntensity: 0.14,
-  metalness: 0.85,
-  roughness: 0.2,
+  color: "#6a8a9a",
+  emissive: "#ffb257",
+  emissiveIntensity: 0.08,
+  metalness: 0.5,
+  roughness: 0.25,
   transparent: true,
   opacity: 0.95,
 } as const;
@@ -23,10 +23,11 @@ function Terrain() {
     const noise = new SimplexNoise();
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cGrass = new THREE.Color("#3f6212");
-    const cGrass2 = new THREE.Color("#4d7c0f");
-    const cRock = new THREE.Color("#78716c");
-    const cDirt = new THREE.Color("#a16207");
+    // 陶艺三段色：沙 → 鼠尾草 → 岩灰（低饱和，颜色主要由光携带）
+    const cSand = new THREE.Color("#cbb292");
+    const cSage = new THREE.Color("#a8b598");
+    const cDirt = new THREE.Color("#b59a7e");
+    const cRock = new THREE.Color("#9a8f85");
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -37,15 +38,18 @@ function Terrain() {
       let h = noise.noise(x * 0.045, z * 0.045) * 1.6 + noise.noise(x * 0.13, z * 0.13) * 0.5;
       h *= THREE.MathUtils.smoothstep(r, 9, 20);
       h += THREE.MathUtils.smoothstep(r, 26, 52) * 9;
-      // 湖盆（前景 z≈27 处下凹）
-      const lakeDist = Math.hypot(x, z - 27);
+      // 湖盆（前景 z≈30 处下凹）
+      const lakeDist = Math.hypot(x, z - 30);
       h -= THREE.MathUtils.smoothstep(9 - lakeDist, 0, 4) * 1.1;
+      // 立牌鞍部（z≈-42）：压平一条带，让 Hollywood 立牌有平整的落脚处
+      const signD = Math.max(Math.abs(x) - 16, Math.abs(z + 42) - 4, 0);
+      h = THREE.MathUtils.lerp(h, 5.2, (1 - THREE.MathUtils.smoothstep(signD, 0, 6)) * 0.92);
       pos.setY(i, h);
 
       // 按高度上色 + 抖动
       const jitter = (Math.sin(i * 127.1) * 0.5 + 0.5) * 0.12;
-      if (h < 0.9) tmp.lerpColors(cGrass, cGrass2, jitter * 6);
-      else if (h < 3.5) tmp.lerpColors(cGrass2, cDirt, Math.min(1, (h - 0.9) / 2.6) * 0.7 + jitter);
+      if (h < 0.9) tmp.lerpColors(cSand, cSage, jitter * 6);
+      else if (h < 3.5) tmp.lerpColors(cSage, cDirt, Math.min(1, (h - 0.9) / 2.6) * 0.7 + jitter);
       else tmp.lerpColors(cDirt, cRock, Math.min(1, (h - 3.5) / 4) + jitter);
       colors[i * 3] = tmp.r;
       colors[i * 3 + 1] = tmp.g;
@@ -58,7 +62,7 @@ function Terrain() {
 
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial vertexColors flatShading roughness={0.95} metalness={0} />
+      <meshStandardMaterial vertexColors flatShading roughness={1} metalness={0} />
     </mesh>
   );
 }
@@ -73,7 +77,7 @@ function Stream() {
       new THREE.Vector3(3, 0.12, -8),
       new THREE.Vector3(-3, 0.1, 2),
       new THREE.Vector3(2, 0.09, 12),
-      new THREE.Vector3(0, 0.08, 22),
+      new THREE.Vector3(0, 0.07, 24.5),
     ]);
     const geo = new THREE.TubeGeometry(curve, 48, 0.7, 6, false);
     geo.scale(1, 0.28, 1);
@@ -96,7 +100,7 @@ function Stream() {
 /** 前景小湖 */
 function Lake() {
   return (
-    <mesh position={[0, 0.06, 27]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh position={[0, 0.06, 30]} rotation={[-Math.PI / 2, 0, 0]}>
       <circleGeometry args={[7.5, 24]} />
       <meshStandardMaterial {...WATER_MAT} />
     </mesh>
@@ -117,8 +121,8 @@ function Mountains() {
         };
       });
     return [
-      { items: make(9, 50, 58, 12, 20, 1.3), color: "#5b21b6" },
-      { items: make(11, 64, 76, 18, 30, 4.2), color: "#2e1065" },
+      { items: make(9, 50, 58, 12, 20, 1.3), color: "#8b7d8c" },
+      { items: make(11, 64, 76, 18, 30, 4.2), color: "#6b5f73" },
     ];
   }, []);
 

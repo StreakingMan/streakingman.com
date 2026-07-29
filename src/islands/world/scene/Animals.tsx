@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import Shadowed from "./Shadowed";
 
 /** 低多边形飞鸟：振翅沿圆环航线绕场 */
 function Bird({ radius, height, speed, phase }: { radius: number; height: number; speed: number; phase: number }) {
@@ -28,15 +29,15 @@ function Bird({ radius, height, speed, phase }: { radius: number; height: number
     <group ref={group} scale={0.6}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.18, 0.9, 4]} />
-        <meshStandardMaterial color="#1c1917" flatShading />
+        <meshStandardMaterial color="#3a352f" flatShading />
       </mesh>
       <mesh ref={wingL} position={[-0.5, 0, 0]}>
         <boxGeometry args={[1, 0.05, 0.4]} />
-        <meshStandardMaterial color="#292524" flatShading />
+        <meshStandardMaterial color="#3a352f" flatShading />
       </mesh>
       <mesh ref={wingR} position={[0.5, 0, 0]}>
         <boxGeometry args={[1, 0.05, 0.4]} />
-        <meshStandardMaterial color="#292524" flatShading />
+        <meshStandardMaterial color="#3a352f" flatShading />
       </mesh>
     </group>
   );
@@ -48,7 +49,7 @@ function Deer({ position, rotationY = 0 }: { position: [number, number, number];
   useFrame((state) => {
     if (head.current) head.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.7) * 0.12;
   });
-  const mat = <meshStandardMaterial color="#92400e" flatShading roughness={1} />;
+  const mat = <meshStandardMaterial color="#8a6b52" flatShading roughness={1} />;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 1.05, 0]}>{/* 身体 */}
@@ -75,7 +76,7 @@ function Deer({ position, rotationY = 0 }: { position: [number, number, number];
         {[-0.1, 0.1].map((x) => (
           <mesh key={x} position={[x, 0.85, 0.15]} rotation={[0, 0, x > 0 ? -0.4 : 0.4]}>{/* 角 */}
             <cylinderGeometry args={[0.02, 0.03, 0.4, 4]} />
-            <meshStandardMaterial color="#d6d3d1" flatShading />
+            <meshStandardMaterial color="#d8cfc0" flatShading />
           </mesh>
         ))}
       </group>
@@ -122,8 +123,10 @@ export default function Animals() {
       <Bird radius={26} height={19} speed={0.09} phase={0} />
       <Bird radius={32} height={23} speed={0.07} phase={2.1} />
       <Bird radius={22} height={16} speed={0.11} phase={4.4} />
-      <Deer position={[-4.5, 0, 5.5]} rotationY={0.8} />
-      <Deer position={[5, 0, -4.5]} rotationY={-2.2} />
+      <Shadowed>
+        <Deer position={[-4.5, 0, 5.5]} rotationY={0.8} />
+        <Deer position={[5, 0, -4.5]} rotationY={-2.2} />
+      </Shadowed>
     </>
   );
 }

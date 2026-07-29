@@ -165,15 +165,23 @@ function DayNightRig() {
       } else {
         dirRef.current.position.copy(dn.moonPos);
         dirRef.current.color.set("#93c5fd");
-        dirRef.current.intensity = dn.moonVisible ? 0.35 : 0.05;
+        dirRef.current.intensity = dn.moonVisible ? 0.45 : 0.06;
       }
     }
-    if (hemiRef.current) hemiRef.current.intensity = dn.hemi;
+    if (hemiRef.current) {
+      hemiRef.current.intensity = dn.hemi;
+      // 阴影色温随天空（避免固定紫色染出脏阴影），地面反射保持暖土色
+      hemiRef.current.color.copy(dn.mid);
+      hemiRef.current.groundColor.set("#8a7a68");
+    }
     if (ambRef.current) ambRef.current.intensity = dn.amb;
 
-    // 雾色随天空
-    const fog = scene.fog as THREE.Fog | null;
-    if (fog) fog.color.copy(dn.fog);
+    // FogExp2：雾色与密度随昼夜（大气透视，远景压成剪影）
+    const fog = scene.fog as THREE.FogExp2 | null;
+    if (fog) {
+      fog.color.copy(dn.fog);
+      fog.density = dn.fogDensity;
+    }
   });
 
   return (
@@ -207,7 +215,22 @@ function DayNightRig() {
         <Sparkles count={90} scale={[46, 7, 46]} position={[0, 3, 0]} size={3} speed={0.35} color="#fbbf24" opacity={0.7} />
       </group>
 
-      <directionalLight ref={dirRef} position={[-40, 22, -55]} intensity={2.2} color="#fdba74" />
+      <directionalLight
+        ref={dirRef}
+        position={[-40, 22, -55]}
+        intensity={2.2}
+        color="#fdba74"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-38}
+        shadow-camera-right={38}
+        shadow-camera-top={38}
+        shadow-camera-bottom={-38}
+        shadow-camera-near={1}
+        shadow-camera-far={280}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.06}
+      />
       <hemisphereLight ref={hemiRef} args={["#7c3aed", "#1a2e1a", 0.55]} />
       <ambientLight ref={ambRef} intensity={0.3} color="#c4b5fd" />
     </>

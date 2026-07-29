@@ -1,9 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { LANDMARKS } from "../types";
+import { SIGN_AREA } from "./HollywoodSign";
 
-const GREENS = ["#3f6212", "#4d7c0f", "#65a30d"];
-const AUTUMN = ["#ea580c", "#f59e0b", "#fb923c"];
+const GREENS = ["#8fa382", "#9db08c", "#7d9474"];
+const AUTUMN = ["#c47b5a"];
 
 interface Spot {
   x: number;
@@ -23,7 +24,8 @@ function scatter(count: number, rMin: number, rMax: number, seed: number, minGap
     const r = rMin + (b - Math.floor(b)) * (rMax - rMin);
     const x = Math.sin(angle) * r;
     const z = Math.cos(angle) * r;
-    if (Math.hypot(x, z - 27) < 10) continue; // 湖
+    if (Math.hypot(x, z - 30) < 11) continue; // 湖
+    if (Math.abs(x) < SIGN_AREA.x && z > SIGN_AREA.zMin && z < SIGN_AREA.zMax) continue; // 立牌
     if (LANDMARKS.some((l) => Math.hypot(x - l.pos[0], z - l.pos[2]) < minGapToLandmark)) continue;
     spots.push({ x, z, s: 0.7 + ((a * b) - Math.floor(a * b)) * 0.8 });
   }
@@ -75,7 +77,8 @@ export default function Vegetation() {
   }, []);
 
   const foliageColors = useMemo(
-    () => treeSpots.map((_, i) => (i % 5 === 0 ? AUTUMN[i % AUTUMN.length] : GREENS[i % GREENS.length])),
+    // 秋色点缀收敛到 ~8%
+    () => treeSpots.map((_, i) => (i % 12 === 0 ? AUTUMN[0] : GREENS[i % GREENS.length])),
     [treeSpots]
   );
 
@@ -87,25 +90,25 @@ export default function Vegetation() {
 
   return (
     <>
-      <instancedMesh ref={trunkRef} args={[undefined, undefined, treeSpots.length]} key={`t${treeSpots.length}`}>
+      <instancedMesh ref={trunkRef} args={[undefined, undefined, treeSpots.length]} key={`t${treeSpots.length}`} castShadow>
         <cylinderGeometry args={[0.14, 0.22, 1.4, 5]} />
-        <meshStandardMaterial color="#78350f" flatShading roughness={1} />
+        <meshStandardMaterial color="#8a6b52" flatShading roughness={1} />
       </instancedMesh>
-      <instancedMesh ref={fol1Ref} args={[undefined, undefined, treeSpots.length]} key={`f1${treeSpots.length}`}>
+      <instancedMesh ref={fol1Ref} args={[undefined, undefined, treeSpots.length]} key={`f1${treeSpots.length}`} castShadow>
         <coneGeometry args={[1.2, 2.4, 6]} />
         <meshStandardMaterial flatShading roughness={1} />
       </instancedMesh>
-      <instancedMesh ref={fol2Ref} args={[undefined, undefined, treeSpots.length]} key={`f2${treeSpots.length}`}>
+      <instancedMesh ref={fol2Ref} args={[undefined, undefined, treeSpots.length]} key={`f2${treeSpots.length}`} castShadow>
         <coneGeometry args={[0.85, 1.7, 6]} />
         <meshStandardMaterial flatShading roughness={1} />
       </instancedMesh>
-      <instancedMesh ref={rockRef} args={[undefined, undefined, rockSpots.length]} key={`r${rockSpots.length}`}>
+      <instancedMesh ref={rockRef} args={[undefined, undefined, rockSpots.length]} key={`r${rockSpots.length}`} castShadow>
         <dodecahedronGeometry args={[0.5, 0]} />
-        <meshStandardMaterial color="#78716c" flatShading roughness={1} />
+        <meshStandardMaterial color="#9a8f85" flatShading roughness={1} />
       </instancedMesh>
       <instancedMesh ref={grassRef} args={[undefined, undefined, grassSpots.length]} key={`g${grassSpots.length}`}>
         <coneGeometry args={[0.16, 0.55, 4]} />
-        <meshStandardMaterial color="#65a30d" flatShading roughness={1} />
+        <meshStandardMaterial color="#a8b598" flatShading roughness={1} />
       </instancedMesh>
     </>
   );

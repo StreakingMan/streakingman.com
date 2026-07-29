@@ -1,29 +1,40 @@
 import * as THREE from "three";
 
-/** 昼夜关键帧：按小时插值天空/雾/光照 */
+/**
+ * 昼夜关键帧：每个时段一个主导色相家族，颜色由"光"携带。
+ * dir 为主光强度，hemi/amb 刻意压低（明暗法：主光方向感主导，阴影由天空色染冷）。
+ */
 interface Key {
   h: number;
   horizon: string;
   mid: string;
   zenith: string;
   fog: string;
+  fogDensity: number; // FogExp2 密度：夜浓昼薄
   dirColor: string;
-  dir: number; // 平行光强度
+  dir: number;
   hemi: number;
   amb: number;
 }
 
 const KEYS: Key[] = [
-  { h: 0,    horizon: "#0b1026", mid: "#0d1230", zenith: "#05060f", fog: "#0b1026", dirColor: "#93c5fd", dir: 0.0,  hemi: 0.12, amb: 0.1  },
-  { h: 5,    horizon: "#1a1440", mid: "#141238", zenith: "#070818", fog: "#1a1440", dirColor: "#93c5fd", dir: 0.05, hemi: 0.15, amb: 0.12 },
-  { h: 6.5,  horizon: "#ff7e3d", mid: "#5b2a6e", zenith: "#1a1140", fog: "#4a2358", dirColor: "#fdba74", dir: 1.2,  hemi: 0.3,  amb: 0.2  }, // 日出
-  { h: 9,    horizon: "#9ec5e8", mid: "#7fb2e5", zenith: "#3d7ac2", fog: "#a8c6e8", dirColor: "#fff7ed", dir: 2.4,  hemi: 0.6,  amb: 0.35 }, // 上午
-  { h: 12,   horizon: "#bcd9f2", mid: "#8fc0ee", zenith: "#4a90d9", fog: "#bcd9f2", dirColor: "#ffffff", dir: 2.8,  hemi: 0.7,  amb: 0.4  }, // 正午
-  { h: 16,   horizon: "#e8b083", mid: "#9a8fc9", zenith: "#3d5aa0", fog: "#c9a18f", dirColor: "#ffedd5", dir: 2.3,  hemi: 0.6,  amb: 0.35 }, // 下午
-  { h: 18,   horizon: "#ff6b1a", mid: "#521b6e", zenith: "#140f38", fog: "#3b1d4f", dirColor: "#fb923c", dir: 1.6,  hemi: 0.45, amb: 0.28 }, // 日落
-  { h: 19.5, horizon: "#2a1a4a", mid: "#1c1240", zenith: "#080818", fog: "#1c1238", dirColor: "#93c5fd", dir: 0.2,  hemi: 0.2,  amb: 0.15 }, // 余晖
-  { h: 21,   horizon: "#0b1026", mid: "#0d1230", zenith: "#05060f", fog: "#0b1026", dirColor: "#93c5fd", dir: 0.0,  hemi: 0.12, amb: 0.1  },
-  { h: 24,   horizon: "#0b1026", mid: "#0d1230", zenith: "#05060f", fog: "#0b1026", dirColor: "#93c5fd", dir: 0.0,  hemi: 0.12, amb: 0.1  },
+  // 午夜：深靛蓝
+  { h: 0,    horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
+  { h: 5,    horizon: "#1c2040", mid: "#141834", zenith: "#070818", fog: "#1c2040", fogDensity: 0.0072, dirColor: "#93c5fd", dir: 0.05, hemi: 0.12, amb: 0.08 },
+  // 日出：玫瑰金
+  { h: 6.5,  horizon: "#f4a988", mid: "#d9818f", zenith: "#7a5a8c", fog: "#d9897e", fogDensity: 0.005,  dirColor: "#ffc98a", dir: 1.5,  hemi: 0.24, amb: 0.14 },
+  // 上午：暖金转淡青
+  { h: 9,    horizon: "#dce9ee", mid: "#aecfe4", zenith: "#6fa3d0", fog: "#c3d9e4", fogDensity: 0.0038, dirColor: "#fff3dd", dir: 2.2,  hemi: 0.5,  amb: 0.24 },
+  // 正午：淡青
+  { h: 12,   horizon: "#cfe4ee", mid: "#9fc6e0", zenith: "#5d97cc", fog: "#bcd4e2", fogDensity: 0.0035, dirColor: "#ffffff", dir: 2.4,  hemi: 0.55, amb: 0.26 },
+  // 下午：暖沙
+  { h: 16,   horizon: "#ecd3ac", mid: "#c9a98f", zenith: "#6f7fb0", fog: "#dfc39e", fogDensity: 0.0042, dirColor: "#ffe9c4", dir: 2.2,  hemi: 0.48, amb: 0.22 },
+  // 日落：烧橙单色调
+  { h: 18,   horizon: "#ff8a3d", mid: "#b5502e", zenith: "#4a2a3c", fog: "#c65f33", fogDensity: 0.0055, dirColor: "#ffab5e", dir: 1.9,  hemi: 0.28, amb: 0.16 },
+  // 余晖：紫灰
+  { h: 19.5, horizon: "#4a3060", mid: "#2c2148", zenith: "#0c0c20", fog: "#3a2a50", fogDensity: 0.0068, dirColor: "#93c5fd", dir: 0.25, hemi: 0.16, amb: 0.11 },
+  { h: 21,   horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
+  { h: 24,   horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
 ];
 
 export interface DayNight {
@@ -31,6 +42,7 @@ export interface DayNight {
   mid: THREE.Color;
   zenith: THREE.Color;
   fog: THREE.Color;
+  fogDensity: number;
   dirColor: THREE.Color;
   dir: number;
   hemi: number;
@@ -51,6 +63,7 @@ const out: DayNight = {
   mid: new THREE.Color(),
   zenith: new THREE.Color(),
   fog: new THREE.Color(),
+  fogDensity: 0.005,
   dirColor: new THREE.Color(),
   dir: 0,
   hemi: 0,
@@ -83,6 +96,7 @@ export function computeDayNight(date: Date = new Date()): DayNight {
   lerpKeyColor(out.zenith, a.zenith, b.zenith, t);
   lerpKeyColor(out.fog, a.fog, b.fog, t);
   lerpKeyColor(out.dirColor, a.dirColor, b.dirColor, t);
+  out.fogDensity = THREE.MathUtils.lerp(a.fogDensity, b.fogDensity, t);
   out.dir = THREE.MathUtils.lerp(a.dir, b.dir, t);
   out.hemi = THREE.MathUtils.lerp(a.hemi, b.hemi, t);
   out.amb = THREE.MathUtils.lerp(a.amb, b.amb, t);

@@ -51,6 +51,6 @@ export const LANDMARKS: Landmark[] = [
 export const landmarkById = (id: ModuleId): Landmark =>
   LANDMARKS.find((l) => l.id === id)!;
 
-/** 探索层默认机位 */
-export const EXPLORE_CAM: [number, number, number] = [0, 16, 34];
-export const EXPLORE_TARGET: [number, number, number] = [0, 1.5, 0];
+/** 探索层默认机位（低机位长焦，去玩具台感） */
+export const EXPLORE_CAM: [number, number, number] = [0, 9, 38];
+export const EXPLORE_TARGET: [number, number, number] = [0, 2.5, 0];

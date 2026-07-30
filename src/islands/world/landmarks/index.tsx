@@ -1,8 +1,9 @@
 import { Html, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Cat } from "../scene/Animals";
+import { clearOutline, outline } from "../scene/outline";
 import Shadowed from "../scene/Shadowed";
 import type { ModuleId } from "../types";
 
@@ -20,32 +21,6 @@ const CLAY = {
 
 const wood = <meshStandardMaterial color={CLAY.wood} flatShading roughness={1} />;
 const stone = <meshStandardMaterial color={CLAY.stone} flatShading roughness={1} />;
-
-/** 主页：图腾石碑 + 悬浮水晶 */
-function Totem() {
-  const crystal = useRef<THREE.Mesh>(null);
-  useFrame((state, dt) => {
-    if (!crystal.current) return;
-    crystal.current.rotation.y += dt * 0.8;
-    crystal.current.position.y = 3.6 + Math.sin(state.clock.elapsedTime * 1.2) * 0.15;
-  });
-  return (
-    <group>
-      <mesh position={[0, 0.5, 0]}><boxGeometry args={[2.4, 1, 2.4]} />{stone}</mesh>
-      <mesh position={[0, 1.4, 0]}><boxGeometry args={[1.8, 0.9, 1.8]} />{stone}</mesh>
-      <mesh position={[0, 2.2, 0]}><boxGeometry args={[1.3, 0.8, 1.3]} />{stone}</mesh>
-      <mesh ref={crystal} position={[0, 3.6, 0]}>
-        <octahedronGeometry args={[0.55, 0]} />
-        <meshStandardMaterial color={CLAY.glow} emissive={CLAY.glow} emissiveIntensity={1.6} flatShading />
-      </mesh>
-      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[2.2, 2.5, 32]} />
-        <meshBasicMaterial color={CLAY.glow} transparent opacity={0.5} side={THREE.DoubleSide} />
-      </mesh>
-      <pointLight position={[0, 3.6, 0]} intensity={12} distance={12} decay={1.6} color={CLAY.glow} />
-    </group>
-  );
-}
 
 /** 博客：小木屋（暖窗 + 炊烟） */
 function Cabin() {
@@ -171,7 +146,6 @@ function Meadow() {
 }
 
 const STRUCTURES: Record<ModuleId, () => React.JSX.Element> = {
-  home: Totem,
   blog: Cabin,
   garden: Terraces,
   projects: Workshop,
@@ -187,15 +161,25 @@ interface LandmarkProps {
   onEnter: (id: ModuleId) => void;
 }
 
-/** 地标包装：建筑 + 悬停高亮/名牌 + 点击进入；Shadowed 递归接入阴影 */
+/**
+ * 地标包装：建筑 + 悬停描边/名牌 + 点击进入；Shadowed 递归接入阴影。
+ * 悬停反馈是后处理的外轮廓描边，不做缩放（缩放会顶穿邻近植被，也读起来像抖动）。
+ */
 export default function Landmark({ id, label, pos, docked, onEnter }: LandmarkProps) {
+  const body = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const Structure = STRUCTURES[id];
+
+  // 驻留时不高亮；卸载/驻留切换时收回自己的描边
+  useEffect(() => {
+    if (docked) clearOutline(body.current);
+    return () => clearOutline(body.current);
+  }, [docked]);
 
   return (
     <group position={pos}>
       <group
-        scale={docked ? 1 : hovered ? 1.06 : 1}
+        ref={body}
         onClick={(e) => {
           e.stopPropagation();
           if (!docked) onEnter(id);
@@ -203,10 +187,12 @@ export default function Landmark({ id, label, pos, docked, onEnter }: LandmarkPr
         onPointerOver={(e) => {
           e.stopPropagation();
           setHovered(true);
+          if (!docked) outline(body.current);
           document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => {
           setHovered(false);
+          clearOutline(body.current);
           document.body.style.cursor = "";
         }}
       >

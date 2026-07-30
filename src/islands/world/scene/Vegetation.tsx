@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { LANDMARKS } from "../types";
+import { LANDMARKS, PROP_KEEPOUT, SIGN_VIEW_CORRIDOR } from "../types";
 import { SIGN_AREA } from "./HollywoodSign";
 
 const GREENS = ["#8fa382", "#9db08c", "#7d9474"];
@@ -12,8 +12,24 @@ interface Spot {
   s: number;
 }
 
-/** 随机散布点：避开地标、谷心广场与湖 */
-function scatter(count: number, rMin: number, rMax: number, seed: number, minGapToLandmark = 4.5): Spot[] {
+/** 点到线段的距离：用于判断散布点是否落在立牌通视走廊里 */
+function distToSegment(x: number, z: number, [ax, az]: [number, number], [bx, bz]: [number, number]): number {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+}
+
+/** 随机散布点：避开地标、场景物件、谷心广场与湖 */
+function scatter(
+  count: number,
+  rMin: number,
+  rMax: number,
+  seed: number,
+  minGapToLandmark = 4.5,
+  /** 物件避让圈的缩放：草丛可以贴近技能树/立牌，树与岩石不行 */
+  propAvoid = 1
+): Spot[] {
   const spots: Spot[] = [];
   let attempts = 0;
   while (spots.length < count && attempts < count * 20) {
@@ -27,6 +43,10 @@ function scatter(count: number, rMin: number, rMax: number, seed: number, minGap
     if (Math.hypot(x, z - 30) < 11) continue; // 湖
     if (Math.abs(x) < SIGN_AREA.x && z > SIGN_AREA.zMin && z < SIGN_AREA.zMax) continue; // 立牌
     if (LANDMARKS.some((l) => Math.hypot(x - l.pos[0], z - l.pos[2]) < minGapToLandmark)) continue;
+    if (PROP_KEEPOUT.some((k) => Math.hypot(x - k.x, z - k.z) < k.r * propAvoid)) continue; // 技能树 / GitHub 立牌
+    // 立牌通视走廊（只挡高个子：草丛 propAvoid<1 时不参与）
+    const c = SIGN_VIEW_CORRIDOR;
+    if (propAvoid >= 1 && distToSegment(x, z, c.from, c.to) < c.halfWidth) continue;
     spots.push({ x, z, s: 0.7 + ((a * b) - Math.floor(a * b)) * 0.8 });
   }
   return spots;
@@ -52,7 +72,7 @@ function useInstances(ref: React.RefObject<THREE.InstancedMesh | null>, spots: S
 export default function Vegetation() {
   const treeSpots = useMemo(() => scatter(80, 9, 44, 3.1), []);
   const rockSpots = useMemo(() => scatter(28, 6, 40, 7.7, 3.5), []);
-  const grassSpots = useMemo(() => scatter(220, 4, 34, 11.3, 2.5), []);
+  const grassSpots = useMemo(() => scatter(220, 4, 34, 11.3, 2.5, 0.4), []);
 
   const trunkRef = useRef<THREE.InstancedMesh>(null);
   const fol1Ref = useRef<THREE.InstancedMesh>(null);

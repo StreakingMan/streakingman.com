@@ -5,17 +5,19 @@ import Sky from "./scene/Sky";
 import Valley from "./scene/Valley";
 import HollywoodSign from "./scene/HollywoodSign";
 import Vegetation from "./scene/Vegetation";
+import SkillTree from "./scene/SkillTree";
+import GithubSign from "./scene/GithubSign";
 import Animals from "./scene/Animals";
 import Effects from "./scene/Effects";
 import Landmark from "./landmarks";
 import PanelShell from "./panels/PanelShell";
-import { CatsPanel, DemoPanel, HomePanel, ProjectsPanel } from "./panels";
+import { CatsPanel, DemoPanel, ProjectsPanel } from "./panels";
 import BlogPanel from "./panels/BlogPanel";
 import GardenPanel from "./panels/GardenPanel";
+import config from "@/config";
 import { EXPLORE_CAM, LANDMARKS, landmarkById, type ModuleId } from "./types";
 
 const PANEL_WIDTHS: Record<ModuleId, number> = {
-  home: 640,
   blog: 700,
   garden: 720,
   projects: 760,
@@ -130,6 +132,9 @@ export default function World() {
           <Valley />
           <HollywoodSign />
           <Vegetation />
+          {/* 非导航物件：谷心技能树（叶子=技能）与 GitHub 立牌 */}
+          <SkillTree />
+          <GithubSign />
           <Animals />
 
           {LANDMARKS.map((l) => (
@@ -138,7 +143,6 @@ export default function World() {
 
           {module && arrived && (
             <PanelShell pos={panelAnchor} width={PANEL_WIDTHS[module]} onClose={() => navigate(null)}>
-              {module === "home" && <HomePanel />}
               {module === "projects" && <ProjectsPanel />}
               {module === "demo" && <DemoPanel />}
               {module === "cats" && <CatsPanel />}
@@ -164,9 +168,10 @@ export default function World() {
         <Effects />
       </Canvas>
 
-      {/* HUD */}
-      <div className="pointer-events-none absolute left-4 top-4 z-30 text-sm font-bold tracking-wide text-white/70">
-        StreakingMan
+      {/* HUD：标语原在主页面板，主页模块移除后收进角标 */}
+      <div className="pointer-events-none absolute left-4 top-4 z-30 max-w-[min(22rem,60vw)]">
+        <div className="text-sm font-bold tracking-wide text-white/70">StreakingMan</div>
+        <div className="mt-1 hidden text-[11px] leading-relaxed text-white/35 sm:block">{config.slogan}</div>
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex flex-col items-center gap-2.5">

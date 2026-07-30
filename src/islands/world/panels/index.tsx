@@ -1,48 +1,8 @@
 import { useState } from "react";
 import config from "@/config";
 import { photos } from "@/data/cats";
-import { skills, skillSizeClasses } from "@/data/skills";
 
 const imgSrc = (m: unknown) => (typeof m === "string" ? m : (m as { src: string }).src);
-
-export function HomePanel() {
-  return (
-    <div className="flex flex-col items-center py-4 text-center">
-      <h1 className="mb-4 text-6xl font-bold tracking-tight">
-        Streaking
-        <span className="text-orange-500 drop-shadow-[0_0_18px_rgba(249,115,22,0.9)]">Man!</span>
-      </h1>
-      <p className="mb-8 max-w-md text-base leading-relaxed text-white/70">{config.slogan}</p>
-      <div className="flex gap-4">
-        <a
-          href={config.social.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-lg bg-orange-500 px-6 py-2.5 font-medium text-white shadow-[0_0_24px_rgba(249,115,22,0.5)] transition-all hover:bg-orange-400"
-        >
-          GitHub
-        </a>
-        <a
-          href={config.social.blog}
-          className="rounded-lg border border-white/30 px-6 py-2.5 font-medium text-white/90 transition-all hover:border-orange-400 hover:text-orange-300"
-        >
-          博客
-        </a>
-      </div>
-      {/* 技能词云（原首页技能模块并入主页面板） */}
-      <div className="mt-8 flex max-w-lg flex-wrap items-center justify-center gap-2">
-        {skills.map((s) => (
-          <span
-            key={s.name}
-            className={`inline-block cursor-default rounded-full bg-gradient-to-r text-white transition-transform duration-300 hover:scale-110 ${skillSizeClasses[s.size]} ${s.color}`}
-          >
-            {s.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function ProjectsPanel() {
   return (

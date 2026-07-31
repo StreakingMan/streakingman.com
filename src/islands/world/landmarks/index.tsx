@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Cat } from "../scene/Animals";
+import { computeDayNight } from "../scene/dayNight";
 import { clearOutline, outline } from "../scene/outline";
 import Shadowed from "../scene/Shadowed";
 import type { ModuleId } from "../types";
@@ -21,6 +22,24 @@ const CLAY = {
 
 const wood = <meshStandardMaterial color={CLAY.wood} flatShading roughness={1} />;
 const stone = <meshStandardMaterial color={CLAY.stone} flatShading roughness={1} />;
+
+interface LampProps {
+  position: [number, number, number];
+  intensity: number;
+  distance: number;
+}
+
+/**
+ * 随昼夜调光的暖光源。地标里的灯原本是常亮的 —— 那是为"永远落日"的旧场景调的，
+ * 换成真实日照后，白天会在草地上烧出一块黄斑。白天留一成底光维持窗口的存在感。
+ */
+function NightLamp({ position, intensity, distance }: LampProps) {
+  const ref = useRef<THREE.PointLight>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.intensity = intensity * (0.1 + computeDayNight().night * 0.9);
+  });
+  return <pointLight ref={ref} position={position} distance={distance} decay={1.6} color={CLAY.glow} />;
+}
 
 /** 博客：小木屋（暖窗 + 炊烟） */
 function Cabin() {
@@ -42,7 +61,7 @@ function Cabin() {
       ))}
       <mesh position={[1, 3.1, -0.5]}><boxGeometry args={[0.4, 1.2, 0.4]} />{stone}</mesh>
       <Sparkles count={8} position={[1, 4.4, -0.5]} scale={[0.6, 1.8, 0.6]} size={4} speed={0.5} color="#d8cfc0" opacity={0.6} />
-      <pointLight position={[0, 1.4, 2.2]} intensity={8} distance={8} decay={1.6} color={CLAY.glow} />
+      <NightLamp position={[0, 1.4, 2.2]} intensity={8} distance={8} />
     </group>
   );
 }
@@ -75,7 +94,7 @@ function Terraces() {
           </mesh>
         ))}
       </group>
-      <pointLight position={[0, 2.4, 0]} intensity={10} distance={10} decay={1.6} color={CLAY.glow} />
+      <NightLamp position={[0, 2.4, 0]} intensity={10} distance={10} />
     </group>
   );
 }
@@ -97,7 +116,7 @@ function Workshop() {
       <mesh position={[1.8, 0.3, 1.2]}><cylinderGeometry args={[0.3, 0.36, 0.6, 6]} />{wood}</mesh>
       <mesh position={[1.8, 0.75, 1.2]}><boxGeometry args={[0.8, 0.3, 0.35]} />{stone}</mesh>
       <mesh position={[-1, 2.6, -0.6]}><boxGeometry args={[0.4, 1, 0.4]} />{stone}</mesh>
-      <pointLight position={[0, 1, 2]} intensity={10} distance={9} decay={1.6} color={CLAY.glow} />
+      <NightLamp position={[0, 1, 2]} intensity={10} distance={9} />
     </group>
   );
 }
@@ -119,7 +138,7 @@ function Stage() {
         <planeGeometry args={[2.8, 1.7]} />
         <meshStandardMaterial color="#ffcf8a" emissive="#ffcf8a" emissiveIntensity={0.85} side={THREE.DoubleSide} />
       </mesh>
-      <pointLight position={[0, 1.8, 1]} intensity={8} distance={9} decay={1.6} color={CLAY.glow} />
+      <NightLamp position={[0, 1.8, 1]} intensity={8} distance={9} />
     </group>
   );
 }

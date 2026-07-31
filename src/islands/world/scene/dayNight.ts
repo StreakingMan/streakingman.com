@@ -17,24 +17,33 @@ interface Key {
   amb: number;
 }
 
+/**
+ * BotW 配色的两条硬规则：
+ *   1. 天空可以暖，雾不能跟着暖 —— 雾负责把远景压成冷的青蓝，
+ *      暖天 × 冷远景的对比正是"辽阔"的来源。日落那一格尤其明显。
+ *   2. 不引入紫。原先的陶艺色板靠紫灰做氛围，那是黄昏插画的路子；
+ *      BotW 的中间调始终落在蓝绿一侧。
+ * hemi/amb 相对旧值整体下调约四成：cel ramp 已经把背光面抬到 0.17，
+ * 再叠原来的环境光会把地面洗白 —— 明暗对比是形体感的来源，不能靠填光抹平。
+ */
 const KEYS: Key[] = [
-  // 午夜：深靛蓝
-  { h: 0,    horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
-  { h: 5,    horizon: "#1c2040", mid: "#141834", zenith: "#070818", fog: "#1c2040", fogDensity: 0.0072, dirColor: "#93c5fd", dir: 0.05, hemi: 0.12, amb: 0.08 },
-  // 日出：玫瑰金
-  { h: 6.5,  horizon: "#f4a988", mid: "#d9818f", zenith: "#7a5a8c", fog: "#d9897e", fogDensity: 0.005,  dirColor: "#ffc98a", dir: 1.5,  hemi: 0.24, amb: 0.14 },
-  // 上午：暖金转淡青
-  { h: 9,    horizon: "#dce9ee", mid: "#aecfe4", zenith: "#6fa3d0", fog: "#c3d9e4", fogDensity: 0.0038, dirColor: "#fff3dd", dir: 2.2,  hemi: 0.5,  amb: 0.24 },
-  // 正午：淡青
-  { h: 12,   horizon: "#cfe4ee", mid: "#9fc6e0", zenith: "#5d97cc", fog: "#bcd4e2", fogDensity: 0.0035, dirColor: "#ffffff", dir: 2.4,  hemi: 0.55, amb: 0.26 },
-  // 下午：暖沙
-  { h: 16,   horizon: "#ecd3ac", mid: "#c9a98f", zenith: "#6f7fb0", fog: "#dfc39e", fogDensity: 0.0042, dirColor: "#ffe9c4", dir: 2.2,  hemi: 0.48, amb: 0.22 },
-  // 日落：烧橙单色调
-  { h: 18,   horizon: "#ff8a3d", mid: "#b5502e", zenith: "#4a2a3c", fog: "#c65f33", fogDensity: 0.0055, dirColor: "#ffab5e", dir: 1.9,  hemi: 0.28, amb: 0.16 },
-  // 余晖：紫灰
-  { h: 19.5, horizon: "#4a3060", mid: "#2c2148", zenith: "#0c0c20", fog: "#3a2a50", fogDensity: 0.0068, dirColor: "#93c5fd", dir: 0.25, hemi: 0.16, amb: 0.11 },
-  { h: 21,   horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
-  { h: 24,   horizon: "#141c33", mid: "#0e1428", zenith: "#05070f", fog: "#141c33", fogDensity: 0.0075, dirColor: "#93c5fd", dir: 0.0,  hemi: 0.1,  amb: 0.07 },
+  // 午夜：深蓝，留一点绿以免发紫
+  { h: 0,    horizon: "#1b2740", mid: "#101a30", zenith: "#060a16", fog: "#1e2c44", fogDensity: 0.0149, dirColor: "#a8c6f0", dir: 0.0,  hemi: 0.10, amb: 0.06 },
+  { h: 5,    horizon: "#2e3c58", mid: "#1c2742", zenith: "#0b1120", fog: "#33415c", fogDensity: 0.0144,  dirColor: "#a8c6f0", dir: 0.06, hemi: 0.11, amb: 0.07 },
+  // 日出：暖天 + 冷霾
+  { h: 6.5,  horizon: "#ffcf9e", mid: "#b9c6d6", zenith: "#6f93bd", fog: "#bdb8b6", fogDensity: 0.0115, dirColor: "#ffd9a8", dir: 1.5,  hemi: 0.20, amb: 0.11 },
+  // 上午：淡青
+  { h: 9,    horizon: "#dbeaf2", mid: "#a9cbe2", zenith: "#5f95cc", fog: "#c2d8e0", fogDensity: 0.0082, dirColor: "#fff6e2", dir: 2.0,  hemi: 0.35, amb: 0.16 },
+  // 正午：BotW 的标准天
+  { h: 12,   horizon: "#d5e9f0", mid: "#9cc6e2", zenith: "#4f8ac9", fog: "#bcd6e0", fogDensity: 0.0072,  dirColor: "#ffffff", dir: 2.15, hemi: 0.38, amb: 0.17 },
+  // 下午：天转暖，雾仍偏灰青
+  { h: 16,   horizon: "#f0dfc0", mid: "#b9ccd8", zenith: "#5d8dc0", fog: "#cdd4cd", fogDensity: 0.0086, dirColor: "#ffeccb", dir: 1.95, hemi: 0.33, amb: 0.15 },
+  // 日落：暖橙天 × 冷青远景
+  { h: 18,   horizon: "#ffa863", mid: "#c2a493", zenith: "#4b5f8e", fog: "#b3a29c", fogDensity: 0.0115, dirColor: "#ffc07a", dir: 1.6,  hemi: 0.22, amb: 0.12 },
+  // 蓝调时刻
+  { h: 19.5, horizon: "#5c6480", mid: "#333f5e", zenith: "#111a30", fog: "#46536e", fogDensity: 0.0139, dirColor: "#a8c6f0", dir: 0.3,  hemi: 0.15, amb: 0.09 },
+  { h: 21,   horizon: "#1b2740", mid: "#101a30", zenith: "#060a16", fog: "#1e2c44", fogDensity: 0.0149, dirColor: "#a8c6f0", dir: 0.0,  hemi: 0.10, amb: 0.06 },
+  { h: 24,   horizon: "#1b2740", mid: "#101a30", zenith: "#060a16", fog: "#1e2c44", fogDensity: 0.0149, dirColor: "#a8c6f0", dir: 0.0,  hemi: 0.10, amb: 0.06 },
 ];
 
 export interface DayNight {
@@ -63,7 +72,7 @@ const out: DayNight = {
   mid: new THREE.Color(),
   zenith: new THREE.Color(),
   fog: new THREE.Color(),
-  fogDensity: 0.005,
+  fogDensity: 0.012,
   dirColor: new THREE.Color(),
   dir: 0,
   hemi: 0,
@@ -81,8 +90,22 @@ const tmpB = new THREE.Color();
 const lerpKeyColor = (target: THREE.Color, a: string, b: string, t: number) =>
   target.copy(tmpA.set(a)).lerp(tmpB.set(b), t);
 
+// 测试钩子：?hour=14 强制某个时刻（仅影响光照，不改系统时间）
+const forcedHour = (() => {
+  if (typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("hour");
+  return v === null ? null : Number(v);
+})();
+
+/** 场景时间。所有读昼夜的模块都必须走这里，否则 ?hour= 只会影响一部分画面 */
+export function sceneNow(): Date {
+  const d = new Date();
+  if (forcedHour !== null) d.setHours(forcedHour, 0, 0, 0);
+  return d;
+}
+
 /** 按当地时间计算昼夜状态（可传 date 覆盖用于测试） */
-export function computeDayNight(date: Date = new Date()): DayNight {
+export function computeDayNight(date: Date = sceneNow()): DayNight {
   const h = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
 
   let i = 0;

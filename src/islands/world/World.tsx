@@ -1,10 +1,14 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+// 副作用导入：改写 three 的 ShaderChunk（高度雾 / 空气透视 / 软阶 cel）。
+// 必须排在场景组件之前，补丁要早于任何材质被编译。
+import "./scene/atmosphere";
 import JourneyControls, { dockView } from "./JourneyControls";
 import Sky from "./scene/Sky";
 import Valley from "./scene/Valley";
 import HollywoodSign from "./scene/HollywoodSign";
 import Vegetation from "./scene/Vegetation";
+import Grass from "./scene/Grass";
 import SkillTree from "./scene/SkillTree";
 import GithubSign from "./scene/GithubSign";
 import Animals from "./scene/Animals";
@@ -130,6 +134,7 @@ export default function World() {
         <Suspense fallback={null}>
           <Sky />
           <Valley />
+          <Grass />
           <HollywoodSign />
           <Vegetation />
           {/* 非导航物件：谷心技能树（叶子=技能）与 GitHub 立牌 */}

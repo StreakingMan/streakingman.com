@@ -217,7 +217,8 @@ export default function SkillTree() {
       canopy.current.rotation.x = Math.sin(t * 0.42 + 1.3) * 0.016;
     }
     const night = computeDayNight().night;
-    if (lamp.current) lamp.current.intensity = 5 + night * 11;
+    // 夜灯只在夜里点：白天留常亮项会在草地上烧出一块热斑
+    if (lamp.current) lamp.current.intensity = night * 15;
     // 夜里叶片自己带一点光，否则整棵树塌成黑影
     const base = 0.12 + night * 0.4;
     leafMats.current.forEach((m, i) => {

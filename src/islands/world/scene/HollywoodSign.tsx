@@ -35,6 +35,14 @@ export default function HollywoodSign() {
     setTextBox({ minX: b.min.x, maxX: b.max.x, minY: b.min.y - GROUP_POS[1] });
   }, []);
 
+  // 立牌的字是品牌元素，不能被加浓后的大气雾洗成一片灰。
+  // ATMO_LESS_FOG 让它只吃四成雾（见 atmosphere.ts 的 fog_fragment 补丁）。
+  useLayoutEffect(() => {
+    if (!mat.current) return;
+    mat.current.defines = { ...mat.current.defines, ATMO_LESS_FOG: "" };
+    mat.current.needsUpdate = true;
+  }, []);
+
   useFrame(() => {
     if (!mat.current) return;
     const dn = computeDayNight();

@@ -42,7 +42,7 @@ export default function GithubSign() {
     if (mark.current) mark.current.emissiveIntensity = night * 0.55 + boost;
     // 小字靠"暗"读，自发光只给一点，否则会被牌面的夜光吞掉
     if (sub.current) sub.current.emissiveIntensity = night * 0.2 + boost * 0.4;
-    if (lamp.current) lamp.current.intensity = 3 + night * 7 + (hovered ? 3 : 0);
+    if (lamp.current) lamp.current.intensity = night * 9 + (hovered ? 3 : 0);
   });
 
   // scale：立牌离默认机位约 30 单位，原尺寸下刻字太小读不出

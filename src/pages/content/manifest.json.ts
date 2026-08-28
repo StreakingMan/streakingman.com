@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 
-// 3D 世界的内容清单：博客 + 知识库元数据（正文经 /frag/* 片段路由按需获取）
+// 首页卡片的内容清单：博客 + 知识库元数据（正文由各自的经典页承载）
 export async function GET() {
   const filter = ({ data }: { data: { draft: boolean } }) =>
     import.meta.env.PROD ? !data.draft : true;

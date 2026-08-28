@@ -1,17 +1,19 @@
 ---
 import Base from "@/layouts/Base.astro";
-import World from "@/islands/world/World";
+import Aquascape from "@/islands/aquascape/Aquascape";
 ---
 
+{/* 首页是一缸水：固定的水下造景做背景，内容随滚动从中穿过。
+    分层与遮挡关系见 islands/aquascape/aquascape.css 顶部。 */}
 <Base>
-  {/* 全 3D 世界：站点唯一入口（光照随当地时间昼夜变化） */}
-  <World client:only="react" />
+  <Aquascape client:only="react" />
 
-  {/* JS 禁用时的最小兜底（WebGL 不可用时岛不渲染） */}
+  {/* JS 禁用 / WebGL 不可用时的兜底：3D 不渲染，但内容层本身是普通 DOM，
+      仍然可读。这里只补一份纯静态的导航。 */}
   <noscript>
-    <div style="padding: 4rem 1.5rem; text-align: center">
+    <div style="padding: 4rem 1.5rem; text-align: center; color: #eaf6f1">
       <h1>StreakingMan</h1>
-      <p>本站首页为 3D 交互场景，需要启用 JavaScript。你仍可以访问：</p>
+      <p>本站首页是一个 3D 水下场景，需要启用 JavaScript。你仍可以访问：</p>
       <p>
         <a href="/blog">博客</a> · <a href="/garden">知识库</a> ·
         <a href="/cats">猫咪</a> · <a href="/projects">项目</a>

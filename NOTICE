@@ -1,0 +1,18 @@
+本仓库包含改造自第三方 MIT 许可项目的代码：
+
+ThreeUI — Sylva Living World
+  来源: https://threeui.com/hero/sylva/living-green
+  包:   @designcodeio/threeui（npm）
+  文件: src/shaders/sylva-living-world/sources/inner-green-3d.html
+  许可: MIT License, Copyright (c) 2026 Meng To
+
+改造范围：
+  - src/islands/aquascape/engine/scene.ts
+      Fork 自上述文件的 3D 场景段（three.js r149 → 0.185），
+      由苔藓森林改造为水下草缸：水下光照与水体雾、鱼群、丁达尔光柱、
+      气泡、杜鹃根/中景沉木/黑木蕨等造景为本站新增。
+  - src/islands/aquascape/aquascape.css
+      设计变量与首屏版面（卡片/标题/数据/dock 的位置与材质）取自
+      同一文件的页面段，内容与部分布局为本站改写。
+
+原始 MIT 版权声明已保留在上述文件头部。

@@ -1,0 +1,823 @@
+/*
+ * 水下草缸首页的样式。
+ *
+ * 造景部分（设计单位 --u、居中的 1600 × 880 舞台）取自 ThreeUI「Sylva Living World」
+ * 原页面（MIT, Copyright (c) 2026 Meng To），只保留场景定位所必需的部分。
+ *
+ * ── 分层 ────────────────────────────────────────────────────────────
+ * 三明治：两块画布都是透明的，只有几何体处不透明，内容夹在中间。
+ *
+ *   z 7    dock / 标题 / 数据 / 角标 / 浮卡   压在最上，始终可读可点
+ *   z 6    前景画布                          近景鱼 —— 从沉卡上掠过
+ *   z 3    背景画布                          造景 + 主鱼群
+ *   auto   沉卡（底板 + 文字，整块）         沉在画布之下，苔藓披在它肩上
+ *   z 0    水体底色
+ *
+ * 两张卡片一沉一浮 —— 这是原作的安排，不是两张都埋进造景里：
+ * 文章卡不设 z-index，沉在画布之下，让苔藓披在它肩上；
+ * 笔记卡在 z 7，压在造景之上。一沉一浮，景深才出得来。
+ *
+ * 沉卡必须整块在同一层：底板和文字一起沉下去，苔藓盖住哪一角就连那一角的字
+ * 一起盖住。曾经把底板压到画布之下、文字单独提到画布之上，结果沉木正好夹在
+ * 两者中间穿过去，卡片看着像块玻璃。卡片是个实体，字印在上面，中间不能进东西。
+ *
+ * 角标例外：它是入口，要能看见能点到，所以单独提到最上层。
+ *
+ * 关键约束：这几层必须待在同一个层叠上下文里，前后关系才成立。所以画布不能被
+ * 任何 isolation / transform / filter 容器裹住，中间也不能有别的元素开上下文。
+ * 特别注意：position:fixed 的元素**总是**开层叠上下文（无论 z-index），
+ * 所以 UI 容器只能用 absolute —— 用 fixed 的话卡片就没法落到鱼之下、
+ * dock 也浮不到鱼之上，全被关在容器那一层里。
+ */
+
+.aq-water {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+
+  /* 水体本身：接近平坦的深青绿，体积感来自造景所在的那潭光。
+     原作这里是 #4a4d44 的林间灰绿。 */
+  background:
+    radial-gradient(64% 52% at 27% 84%, rgba(150, 226, 205, 0.09) 0%, rgba(150, 226, 205, 0) 72%),
+    radial-gradient(70% 60% at 92% 8%, rgba(4, 22, 20, 0.22) 0%, rgba(4, 22, 20, 0) 68%),
+    #0e3b34;
+}
+
+/* 底部的光池与顶部的压暗 */
+.aq-water::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      72% 44% at 50% 117%,
+      rgba(196, 240, 226, 0.42) 0%,
+      rgba(196, 240, 226, 0.18) 42%,
+      rgba(196, 240, 226, 0.035) 72%,
+      rgba(196, 240, 226, 0) 88%
+    ),
+    linear-gradient(180deg, rgba(196, 240, 226, 0) 54%, rgba(196, 240, 226, 0.028) 78%, rgba(196, 240, 226, 0.07) 100%);
+  pointer-events: none;
+}
+
+/* 造景的定位参考框：居中的 1600 × 880。引擎的 layout() 把根系相对它摆放，
+   所以造景是跟着这个框走的，不是相对视口。 */
+.aq-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: calc(-800 * var(--u));
+  margin-top: calc(-440 * var(--u));
+  width: calc(1600 * var(--u));
+  height: calc(880 * var(--u));
+  pointer-events: none;
+}
+
+.aq-scene,
+.aq-scene-front {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.aq-scene {
+  z-index: 3;
+}
+
+.aq-scene-front {
+  z-index: 6;
+}
+
+/* 页面锁成一屏，UI 才能用 absolute 铺满视口（fixed 会开层叠上下文，见顶部说明）。
+   设计单位也定义在这里：水体层和 UI 层是并列的两棵子树，
+   定义在其中一棵上另一棵就继承不到。 */
+.aq-page {
+  /* 整套构图按 1600 × 880 的参考画框绘制：1u === 参考框上的 1px。
+     宽扁的视口（浏览器全屏在 2:1 上下）只按宽度算的话，880u 会比视口高，
+     底部的光池和苔丘整段沉出画面 —— 所以再受一条高度上限约束：
+     参考框最多超出视口高度 6%（880/830），超了就整体等比缩。 */
+  --u: min(calc(100vw / 1600), calc(100svh / 830));
+
+  /* 以下取自 Sylva 原页面的设计变量。纸色不是纯白、字色不是纯灰，
+     这套值是原作调过的，照搬比自己配更稳。 */
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.62);
+  --ink-faint: rgba(255, 255, 255, 0.44);
+  --rule: rgba(255, 255, 255, 0.055);
+  --card: #f2f3ef;
+  --card-ink: #23261f;
+  --card-label: #7c8177;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* 超宽屏不再继续放大构图 */
+@media (min-width: 1900px) {
+  .aq-page {
+    --u: calc(1900px / 1600);
+  }
+}
+
+/* ── UI 层 ─────────────────────────────────────────────────────────
+   一屏定版，不滚动。元素位置、尺寸、材质取自 Sylva 原页面（同一份 MIT 文件），
+   换成本站的内容：dock 顶部居中、左侧大标题、标题右侧小字 + CTA、
+   右侧竖排数据、两张一沉一浮的卡片。 */
+.aq-ui {
+  position: absolute;   /* 不给 z-index：内部的 auto / z7 要参与根上下文 */
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+
+.aq-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: calc(-800 * var(--u));
+  margin-top: calc(-440 * var(--u));
+  width: calc(1600 * var(--u));
+  height: calc(880 * var(--u));
+}
+
+.aq-ui a,
+.aq-ui button {
+  pointer-events: auto;
+}
+
+/* ── 背景装饰：竖向分栏线与幽灵水印 ─────────────────────────────── */
+.aq-guides {
+  position: absolute;
+  inset: calc(-40 * var(--u)) 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.aq-guides i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    var(--rule) 12%,
+    var(--rule) 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.aq-ghost {
+  position: absolute;
+  z-index: 1;
+  left: calc(6 * var(--u) + var(--parx, 0) * 4px);
+  bottom: calc(-64 * var(--u) - var(--pary, 0) * 3px);
+  font-size: calc(310 * var(--u));
+  line-height: 0.78;
+  font-weight: 400;
+  letter-spacing: calc(30 * var(--u));
+  color: rgba(255, 255, 255, 0.055);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── 顶部 dock ───────────────────────────────────────────────────
+   刻意不用 backdrop-filter：它盖在每帧重绘的画布上，backdrop 每帧都要
+   重采样重模糊，原作实测整页掉到 ~20fps，而且改半径没用 —— 代价在那一遍
+   额外的 pass，不在模糊本身。半透明面板加一道被照亮的上边缘，这个尺寸下
+   看着是一样的。 */
+.aq-dock {
+  position: absolute;
+  z-index: 7;
+  top: calc(38 * var(--u));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aq-dock__bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--u));
+  height: calc(46 * var(--u));
+  padding: calc(5 * var(--u));
+  border-radius: calc(14 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 42%),
+    rgba(34, 40, 31, 0.74);
+  box-shadow:
+    0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(10, 14, 8, 0.3),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  isolation: isolate;
+}
+
+/* 顶部对齐，放大时向下长，不会挤进标题那一行 */
+.aq-dock__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: calc(36 * var(--u));
+  gap: calc(8 * var(--u));
+  padding: 0 calc(13 * var(--u));
+  transform-origin: 50% 0;
+  border: 1px solid transparent;
+  border-radius: calc(10 * var(--u));
+  font-size: calc(13 * var(--u));
+  letter-spacing: calc(0.6 * var(--u));
+  color: var(--ink-faint);
+  text-decoration: none;
+  transition:
+    background 0.28s var(--ease),
+    color 0.28s var(--ease),
+    border-color 0.28s var(--ease),
+    transform 0.34s var(--ease-out);
+}
+
+.aq-dock__item:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.19);
+  background: rgba(31, 37, 28, 0.94);
+  box-shadow: 0 calc(7 * var(--u)) calc(16 * var(--u)) rgba(10, 14, 8, 0.3);
+  transform: translateY(calc(2 * var(--u))) scale(1.05);
+}
+
+/* dock 的锚点：一块实心的浅色瓦片，是这排玻璃里唯一不透明的东西 */
+.aq-dock__mark {
+  width: calc(36 * var(--u));
+  padding: 0;
+  background: #eef1e7;
+  border-color: #eef1e7;
+  color: #23261f;
+  overflow: hidden;
+  font-size: calc(15 * var(--u));
+}
+
+.aq-dock__mark:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #1b1e18;
+  transform: none;
+}
+
+.aq-dock__enter {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.075);
+}
+
+/* ── 大标题与副文 ───────────────────────────────────────────────── */
+/* ── 指针视差 ────────────────────────────────────────────────────
+   引擎每帧把阻尼后的指针写进 body 的 --parx/--pary（-1 ~ 1），
+   各元素乘自己的系数叠进 left/top。系数即"离玻璃的远近"：
+   浮卡最近动得最多，沉卡在造景里跟着景走，幽灵水印最深几乎不动。
+   刻意不用 transform —— 沉卡一旦有 transform 就自成层叠上下文，
+   圆钮(z7)会被锁进卡片内部、浮不到画布之上，遮挡戏法就塌了。
+   窄屏的媒体查询整段重写 left/top，视差自然失效（触屏也没有指针）。 */
+
+.aq-title {
+  position: absolute;
+  z-index: 7;
+  left: calc(46 * var(--u) + var(--parx, 0) * 8px);
+  top: calc(202 * var(--u) + var(--pary, 0) * 5px);
+  margin: 0;
+  font-size: calc(63 * var(--u));
+  line-height: calc(65 * var(--u));
+  font-weight: 300;
+  letter-spacing: calc(-0.4 * var(--u));
+  color: var(--ink);
+  text-shadow: 0 calc(4 * var(--u)) calc(30 * var(--u)) rgba(6, 26, 22, 0.55);
+}
+
+/* 站名一行排完，不换行（原作标题是两行，这里刻意不跟） */
+.aq-title span {
+  display: inline;
+  padding-bottom: 0.04em;
+}
+
+.aq-title__accent {
+  color: #7fe8c6;
+}
+
+.aq-lede {
+  position: absolute;
+  z-index: 7;
+  left: calc(520 * var(--u) + var(--parx, 0) * 8px);
+  top: calc(196 * var(--u) + var(--pary, 0) * 5px);
+  width: calc(208 * var(--u));
+  font-size: calc(16.5 * var(--u));
+  line-height: calc(22 * var(--u));
+  font-weight: 300;
+  color: var(--ink-soft);
+  text-shadow: 0 calc(2 * var(--u)) calc(16 * var(--u)) rgba(6, 26, 22, 0.6);
+}
+
+/* CTA 落在原作液态金属按钮的位置上 */
+.aq-cta {
+  position: absolute;
+  z-index: 7;
+  left: calc(478 * var(--u) + var(--parx, 0) * 10px);
+  top: calc(336 * var(--u) + var(--pary, 0) * 7px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: calc(48 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 46%),
+    rgba(26, 32, 24, 0.82);
+  box-shadow:
+    0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(10, 14, 8, 0.38),
+    inset 0 1px rgba(255, 255, 255, 0.08);
+  font-size: calc(14.5 * var(--u));
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease-out);
+}
+
+.aq-cta:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 46%),
+    rgba(35, 56, 44, 0.9);
+  transform: translateY(calc(-1.5 * var(--u)));
+}
+
+.aq-cta__icon {
+  font-size: calc(11 * var(--u));
+  opacity: 0.66;
+}
+
+/* ── 右侧数据 ────────────────────────────────────────────────────
+   原作是两条错开的，这里三条 —— 沿用它那个左图标、右两行的排法 */
+.aq-stat {
+  position: absolute;
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(9 * var(--u));
+}
+
+.aq-stat--a { left: calc(1250 * var(--u) + var(--parx, 0) * 16px); top: calc(216 * var(--u) + var(--pary, 0) * 10px); }
+.aq-stat--b { left: calc(1346 * var(--u) + var(--parx, 0) * 18px); top: calc(326 * var(--u) + var(--pary, 0) * 12px); }
+.aq-stat--c { left: calc(1268 * var(--u) + var(--parx, 0) * 20px); top: calc(436 * var(--u) + var(--pary, 0) * 13px); }
+
+.aq-stat__mark {
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  flex: none;
+  margin-top: calc(2 * var(--u));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.34);
+  font-size: calc(13 * var(--u));
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(10, 14, 8, 0.6));
+}
+
+.aq-stat dt {
+  font-size: calc(13.5 * var(--u));
+  font-weight: 300;
+  color: var(--ink-soft);
+  line-height: calc(19 * var(--u));
+}
+
+.aq-stat dd {
+  margin: 0;
+  font-size: calc(13.5 * var(--u));
+  font-weight: 600;
+  color: var(--ink);
+  line-height: calc(21 * var(--u));
+}
+
+.aq-stat dt,
+.aq-stat dd {
+  text-shadow: 0 calc(2 * var(--u)) calc(16 * var(--u)) rgba(10, 14, 8, 0.6);
+}
+
+/* ── 卡片 ────────────────────────────────────────────────────────
+   两张一沉一浮（见文件顶部分层表）。纸色不是纯白 —— 原作用 #f2f3ef，
+   在这片绿水里比纯白服帖。 */
+.aq-card {
+  position: absolute;
+  background: var(--card);
+  border-radius: calc(46 * var(--u));
+  box-shadow: 0 calc(30 * var(--u)) calc(70 * var(--u)) rgba(16, 21, 13, 0.3);
+  transition: box-shadow 0.8s var(--ease);
+  pointer-events: auto;
+  color: var(--card-ink);
+  text-decoration: none;
+  display: block;
+}
+
+.aq-card:hover {
+  box-shadow: 0 calc(38 * var(--u)) calc(84 * var(--u)) rgba(16, 21, 13, 0.36);
+}
+
+/* 文章卡：沉在画布之下，苔藓披在它肩上（刻意不设 z-index） */
+.aq-card--post {
+  /* 沉在造景里，视差幅度跟着景走（≈景深 z0 的位移），比浮卡小一档 */
+  left: calc(890 * var(--u) + var(--parx, 0) * 14px);
+  top: calc(200 * var(--u) + var(--pary, 0) * 9px);
+  width: calc(330 * var(--u));
+  height: calc(305 * var(--u));
+}
+
+/* 笔记卡：浮在造景之上 */
+.aq-card--note {
+  z-index: 7;
+  /* 浮在最前的玻璃层，动得最多 */
+  left: calc(1237 * var(--u) + var(--parx, 0) * 24px);
+  top: calc(482 * var(--u) + var(--pary, 0) * 16px);
+  width: calc(328 * var(--u));
+  height: calc(310 * var(--u));
+}
+
+.aq-card__label {
+  position: absolute;
+  left: calc(38 * var(--u));
+  margin: 0;
+  font-size: calc(15.5 * var(--u));
+  font-weight: 300;
+  color: var(--card-label);
+}
+
+.aq-card__title {
+  position: absolute;
+  left: calc(38 * var(--u));
+  right: calc(38 * var(--u));
+  margin: 0;
+  font-size: calc(22 * var(--u));
+  line-height: calc(26 * var(--u));
+  font-weight: 400;
+  letter-spacing: calc(-0.5 * var(--u));
+  color: var(--card-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 两张卡片的窗口一上一下，读法相反：文章卡先看摘要再看标题，
+   笔记卡先看标题再看摘要 —— 同一个框，镜像过来。原作也是这么排的。 */
+/* 文章卡的标题限宽，右侧那块留白是给苔藓压的 —— 原作也是这么干的
+   （它的 h2 只有 142u 宽，卡片却有 330u）。中文更占宽，放到 208u。 */
+.aq-card--post .aq-card__label { top: calc(152 * var(--u)); }
+.aq-card--post .aq-card__title {
+  top: calc(177 * var(--u));
+  right: auto;
+  width: calc(208 * var(--u));
+}
+.aq-card--note .aq-card__label { top: calc(45 * var(--u)); }
+.aq-card--note .aq-card__title { top: calc(70 * var(--u)); }
+
+/* 窗口：原作放照片，这里放摘要 —— 深色底衬一段引文，节奏一样 */
+.aq-card__plate {
+  position: absolute;
+  left: calc(14 * var(--u));
+  right: calc(14 * var(--u));
+  border-radius: calc(34 * var(--u));
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 18% 12%, rgba(126, 214, 178, 0.22), rgba(126, 214, 178, 0) 62%),
+    #263025;
+  display: flex;
+  align-items: flex-start;
+  padding: calc(20 * var(--u));
+}
+
+.aq-card--post .aq-card__plate { top: calc(14 * var(--u)); height: calc(122 * var(--u)); }
+.aq-card--note .aq-card__plate { bottom: calc(14 * var(--u)); height: calc(158 * var(--u)); }
+
+.aq-card__plate p {
+  margin: 0;
+  font-size: calc(13 * var(--u));
+  line-height: calc(19 * var(--u));
+  font-weight: 300;
+  color: rgba(238, 248, 242, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.aq-card__date {
+  position: absolute;
+  left: calc(38 * var(--u));
+  bottom: calc(30 * var(--u));
+  font-size: calc(12 * var(--u));
+  font-weight: 300;
+  color: var(--card-label);
+}
+
+/* 卡片右下角的圆钮。沉卡的那个要单独提到最上层：卡片可以被苔藓盖住一角，
+   入口不能。 */
+.aq-card__knob {
+  position: absolute;
+  z-index: 7;
+  right: calc(20 * var(--u));
+  bottom: calc(20 * var(--u));
+  width: calc(58 * var(--u));
+  height: calc(58 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  background: #fbfcf8;
+  display: grid;
+  place-items: center;
+  color: #3f453a;
+  font-size: calc(19 * var(--u));
+  text-decoration: none;
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(16, 21, 13, 0.18);
+  transition: transform 0.5s var(--ease-out), background 0.4s var(--ease);
+}
+
+.aq-card__knob:hover {
+  transform: scale(1.1) rotate(8deg);
+  background: #fff;
+}
+
+.aq-card--note .aq-card__knob {
+  width: calc(54 * var(--u));
+  height: calc(54 * var(--u));
+  right: calc(26 * var(--u));
+  bottom: calc(26 * var(--u));
+}
+
+/* ── 左下角的圆钮与签名 ─────────────────────────────────────────── */
+.aq-orb {
+  position: absolute;
+  z-index: 7;
+  left: calc(187 * var(--u) + var(--parx, 0) * 12px);
+  top: calc(431 * var(--u) + var(--pary, 0) * 8px);
+  width: calc(170 * var(--u));
+  height: calc(170 * var(--u));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: calc(13 * var(--u));
+  letter-spacing: calc(1.4 * var(--u));
+  text-decoration: none;
+  background: radial-gradient(circle at 50% 50%, rgba(8, 30, 25, 0.42), rgba(8, 30, 25, 0) 68%);
+  text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(4, 18, 14, 0.95);
+  transition: transform 0.9s var(--ease-out), border-color 0.7s var(--ease), color 0.5s var(--ease);
+}
+
+.aq-orb::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.7s var(--ease), transform 0.9s var(--ease-out);
+}
+
+.aq-orb:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.aq-orb:hover::after {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.aq-sig {
+  position: absolute;
+  z-index: 7;
+  left: calc(46 * var(--u));
+  bottom: calc(34 * var(--u));
+  margin: 0;
+  font-size: calc(11 * var(--u));
+  font-weight: 400;
+  letter-spacing: calc(3 * var(--u));
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  text-shadow: 0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(10, 14, 8, 0.75);
+}
+
+/* ── 窄屏：绝对定位那套换成一列 ─────────────────────────────────── */
+@media (max-width: 900px) {
+  .aq-page {
+    --u: calc(100vw / 760);
+    height: auto;
+    overflow: visible;
+  }
+
+  .aq-stage {
+    left: 0;
+    top: 50%;
+    margin-left: 0;
+    margin-top: calc(-380 * var(--u));
+    width: 100%;
+    height: calc(1625 * var(--u));
+  }
+
+  .aq-water::after {
+    background:
+      radial-gradient(90% 30% at 50% 74%, rgba(196, 240, 226, 0.34) 0%, rgba(196, 240, 226, 0.12) 46%, rgba(196, 240, 226, 0) 82%),
+      linear-gradient(180deg, rgba(196, 240, 226, 0) 62%, rgba(196, 240, 226, 0.045) 100%);
+  }
+
+  .aq-ui {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .aq-frame {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    min-height: 100svh;
+    padding: 4.4rem 1.15rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .aq-guides,
+  .aq-ghost,
+  .aq-orb {
+    display: none;
+  }
+
+  .aq-dock {
+    top: 0.9rem;
+  }
+
+  .aq-dock__bar {
+    height: auto;
+    padding: 0.28rem;
+    gap: 0.1rem;
+    max-width: calc(100vw - 1.6rem);
+    overflow-x: auto;
+  }
+
+  .aq-dock__item {
+    height: 2rem;
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .aq-dock__mark {
+    width: 2rem;
+    font-size: 0.85rem;
+  }
+
+  /* 小屏造景占满画面，沉卡会被整个盖住，两张一起提上来 */
+  .aq-title,
+  .aq-lede,
+  .aq-cta,
+  .aq-stat,
+  .aq-card,
+  .aq-sig {
+    position: relative;
+    z-index: 7;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .aq-title {
+    font-size: clamp(2.6rem, 13vw, 3.6rem);
+    line-height: 1.06;
+  }
+
+  .aq-lede {
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+
+  .aq-cta {
+    align-self: flex-start;
+    height: 2.6rem;
+    padding: 0 1.15rem;
+    font-size: 0.86rem;
+  }
+
+  .aq-stats-wrap {
+    display: flex;
+    gap: 1.6rem;
+  }
+
+  .aq-stat {
+    gap: 0.5rem;
+  }
+
+  .aq-stat__mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.7rem;
+  }
+
+  .aq-stat dt {
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .aq-stat dd {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .aq-card,
+  .aq-card--post,
+  .aq-card--note {
+    border-radius: 1.35rem;
+    padding: 1.15rem 1.2rem;
+    background: rgba(242, 243, 239, 0.97);
+    width: auto;
+    height: auto;
+  }
+
+  /* 卡片内的定位要连双类选择器一起重置：.aq-card--post .aq-card__title
+     这类规则特异性更高，只重置单类的那层压不住它们的 top / width。 */
+  .aq-card__label,
+  .aq-card__title,
+  .aq-card__date,
+  .aq-card__plate,
+  .aq-card--post .aq-card__label,
+  .aq-card--post .aq-card__title,
+  .aq-card--post .aq-card__plate,
+  .aq-card--note .aq-card__label,
+  .aq-card--note .aq-card__title,
+  .aq-card--note .aq-card__plate {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .aq-card__label {
+    font-size: 0.72rem;
+  }
+
+  .aq-card__title {
+    font-size: 1.15rem;
+    line-height: 1.42;
+    margin-top: 0.3rem;
+  }
+
+  .aq-card__plate {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    height: auto;
+    margin-top: 0.75rem;
+    border-radius: 0.9rem;
+    padding: 0.85rem 0.95rem;
+  }
+
+  .aq-card__plate p {
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  .aq-card__date {
+    margin-top: 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  .aq-card__knob {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1rem;
+  }
+
+  .aq-sig {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+}

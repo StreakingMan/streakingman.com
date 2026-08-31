@@ -31,7 +31,6 @@ export interface AquascapeHandle {
  */
 export function createAquascape(
   canvas: HTMLCanvasElement,
-  canvasFront: HTMLCanvasElement,
   hero: HTMLElement,
   stageEl: HTMLElement,
 ): AquascapeHandle {
@@ -53,9 +52,6 @@ export function createAquascape(
   var MID_N  = { w:  700, left: -60, top: 470, aspect: 1600 / 760, z: -150 };
 
   var renderer, scene, camera;
-  /* 前景层：独立的渲染器与场景，画在内容卡片之上（见 aquascape.css 的分层）。
-     相机对象是同一个，所以两层的视差、朝向永远一致。 */
-  var rendererFront, sceneFront;
   var nearGroup, farGroup, midGroup, motes, shadowMesh, glowMesh;
   var W = 1, H = 1, DIST = 1400;
   var poleTex = null;
@@ -1916,28 +1912,34 @@ export function createAquascape(
   function build() {
     var narrow = NARROW.matches;
     var small = narrow || (window.innerWidth * window.innerHeight) < 620000;
+    /* 远脊被浓雾吃掉大半细节，4.2 万和 6 万看不出差别；近景是画面质感
+       的主体，不动。 */
     var BLADES_NEAR = small ? 70000 : 190000;
-    var BLADES_FAR  = small ? 20000 :  60000;
+    var BLADES_FAR  = small ? 14000 :  42000;
 
+    /* 草叶片元成本 ∝ 叶片数 × 渲染像素：大窗口 + 高 dpr 的组合（4K、
+       大屏 retina）按负载打七二折。1440×900@1.5 一档不缩，密度不受影响。 */
+    var pxLoad = window.innerWidth * window.innerHeight
+               * Math.pow(Math.min(window.devicePixelRatio || 1, 1.5), 2);
+    if (pxLoad > 3.5e6) {
+      BLADES_NEAR = Math.round(BLADES_NEAR * 0.72);
+      BLADES_FAR  = Math.round(BLADES_FAR * 0.72);
+    }
     var q = /[?&]blades=(\d+)/.exec(location.search);
     if (q) { BLADES_NEAR = +q[1]; BLADES_FAR = Math.round(+q[1] * 0.21); }
 
     renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !small });
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.6 : 2));
+    /* dpr 封顶 1.5：片元成本按分辨率平方走，2.0 → 1.5 省掉 44% 的像素，
+       这种柔焦水下场景在视觉上几乎无感 —— 双全屏画布下这是最便宜的一刀。 */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.30;
     renderer.outputColorSpace = THREE.SRGBColorSpace;  /* 原作为 r149 的 outputEncoding */
 
-    rendererFront = new THREE.WebGLRenderer({ canvas: canvasFront, alpha: true, antialias: !small });
-    rendererFront.setClearColor(0x000000, 0);
-    rendererFront.setPixelRatio(renderer.getPixelRatio());
-    rendererFront.toneMapping = THREE.ACESFilmicToneMapping;
-    rendererFront.toneMappingExposure = 1.30;
-    rendererFront.outputColorSpace = THREE.SRGBColorSpace;
+    if (window.__aqDebug || /aqdebug/.test(location.search)) window.__aqR = function () { return [renderer]; };
 
     scene = new THREE.Scene();
-    sceneFront = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(40, 1, 10, 8000);
     camera.position.set(0, 0, DIST);
 
@@ -2011,11 +2013,12 @@ export function createAquascape(
       radius: [380, 620], depth: [-520, 900], zSpan: [0.45, 0.25],
       scale: 1.15, yShift: 0, haze: 0.55
     });
-    /* 前景层：少数几条近景鱼，渲染到卡片之上，会从内容前面掠过。
-       比例与背景层一致 —— 大小的远近感交给透视：离相机近就该显得大，
-       以前按 0.55 缩过一道，出现在近景沉木前却比远处的鱼还小，穿帮。
-       条数因此收着点，别让大鱼频繁挡内容。 */
-    buildFish(nearGroup.userData.uni, sceneFront, {
+    /* 近景那几条大鱼：z 就在镜头跟前，深度上自然画在全部造景之前 ——
+       曾经为此单开过一块前景画布（三明治），后来发现两块画布之间已经
+       没有任何 DOM，纯付一块全屏缓冲的合成税，遂并回主画布。
+       比例与主鱼群一致，大小的远近感交给透视；条数收着点，
+       别让大鱼频繁挡内容。 */
+    buildFish(nearGroup.userData.uni, scene, {
       count: lean ? 3 : 5,
       mix: { guppy: 0.34, skirt: 0.28, neon: 0.22, blacktail: 0.16 },
       radius: [240, 300], depth: [700, 220], zSpan: [0.05, 0.10],
@@ -2047,7 +2050,7 @@ export function createAquascape(
     midGroup = assembleRoot(midLimbs, {
       aspect: MID.aspect, haze: 0.44, fog: 0.24, alpha: 1.0, order: 1,
       hazeCol: [0.064, 0.210, 0.170], hazeLift: 0.66,
-      blades: small ? 8000 : 22000, ferns: small ? 3 : 6, flowers: small ? 16 : 36,
+      blades: small ? 6000 : 16000, ferns: small ? 3 : 6, flowers: small ? 16 : 36,
       fernSize: [0.22, 0.44], flowerSize: [0.04, 0.08],
       plants: [
         { kind: 'anubias', count: small ? 3 : 6, size: [0.28, 0.50], upright: 0.20, toLight: 0.40 }
@@ -2184,11 +2187,13 @@ export function createAquascape(
     scene.add(motes);
 
     /* 三个纵深各一组：背景组最亮、在造景之后；中景组穿在造景前后之间；
-       前景组挂在前景画布上（能盖过沉卡与正文），最宽最淡 —— 离光轴越近，
-       散射体积越大、越弥散，太亮会洗掉内容。 */
-    buildLightShafts(scene,      { count: 11, x: [-1550, 1550], z: [-460, -160], w: [150, 460], gain: 0.55 });
-    buildLightShafts(scene,      { count: 5,  x: [-1300, 1500], z: [-40, 320],   w: [180, 440], gain: 0.22, order: 5 });
-    buildLightShafts(sceneFront, { count: 3,  x: [-1400, 1400], z: [460, 840],   w: [300, 620], gain: 0.12 });
+       前景组的 z 在镜头跟前（画面上会扫过沉卡与正文），最宽最淡 ——
+       离光轴越近，散射体积越大、越弥散，太亮会洗掉内容。 */
+    /* 半透明大四边形是纯 fill-rate：一根光柱就是小半个全屏的过绘制。
+       背景 7 根 + 近景英雄光 + 前景 3 根已经够读出"体积光"，
+       原先的中景组（5 根）叠在最贵的屏区，砍掉。 */
+    buildLightShafts(scene,      { count: 7,  x: [-1550, 1550], z: [-460, -160], w: [150, 460], gain: 0.55 });
+    buildLightShafts(scene,      { count: 3,  x: [-1400, 1400], z: [460, 840],   w: [300, 620], gain: 0.12 });
     /* 近景独一束"英雄光"：又宽又亮、打在全部造景之前（z≈380 比近景组更靠镜头），
        下端斜向左下的光池。z=380 处透视把 x 放大约 1.37 倍，坐标按投影后
        落点反推：下端要落在屏幕 27% 宽的亮斑上 → 世界 x ≈ -480 + lean 240 */
@@ -2261,7 +2266,11 @@ export function createAquascape(
         '  float fade = smoothstep(0.0, 0.40, vUv.y) * smoothstep(1.0, 0.90, vUv.y);',
         /* 两个不同频率的慢正弦相乘：光柱强弱各自呼吸，不会整齐地一起闪 */
         '  float flick = 0.78 + 0.22 * sin(uTime * 0.42 + vPh) * sin(uTime * 0.19 + vPh * 2.3);',
-        '  gl_FragColor = vec4(vec3(0.52, 0.95, 0.86) * core * fade * flick * uGain, 1.0);',
+        '  float v = core * fade * flick * uGain;',
+        /* 高斯尾巴外圈约四成像素亮度趋近于零，但照样走混合 ——
+           提前丢弃，省下的是纯 ROP 带宽，视觉零变化 */
+        '  if (v < 0.004) discard;',
+        '  gl_FragColor = vec4(vec3(0.52, 0.95, 0.86) * v, 1.0);',
         '}'
       ].join('\n')
     }));
@@ -2582,7 +2591,7 @@ export function createAquascape(
 
   /**
    * 造一群鱼。同一套着色器供两层使用：
-   * 背景层的鱼在内容卡片之后（会被卡片挡住），前景层的鱼在卡片之前（会挡住卡片）。
+   * 主鱼群游在造景之间，近景那几条大鱼 z 在镜头跟前 —— 同一块画布，远近全靠深度。
    * 两层共用一个 camera 对象，所以视差与朝向天然同步。
    */
   function buildFish(uni, host, opt) {
@@ -2772,7 +2781,6 @@ export function createAquascape(
   function layout() {
     W = hero.clientWidth; H = hero.clientHeight;
     renderer.setSize(W, H, false);
-    if (rendererFront) rendererFront.setSize(W, H, false);
     camDrop = NARROW.matches ? 105 : 260;
     camDolly = NARROW.matches ? 60 : 150;
     camera.fov = 2 * Math.atan((H / 2) / DIST) * 180 / Math.PI;
@@ -2866,11 +2874,28 @@ export function createAquascape(
     });
   }
 
+  /* ── 自适应降档 ──────────────────────────────────────────────────────
+     入场稳定后采样 3 秒，撑不到 42fps 的机器把画布分辨率一次性降到 1.2 倍。
+     只降一次、不回升 —— 来回抖比稳定的低一档难受得多。 */
+  var governed = false, perfT0 = 0, perfN = 0;
+  function govern(fps) {
+    governed = true;
+    if (fps >= 42) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.2));
+    layout();
+  }
+
   /* ── frame ─────────────────────────────────────────────────────────── */
   var frames = 0;
   function renderFrame() {
     var dt = Math.min(clock.getDelta(), 0.05);
     if (!REDUCED) uTime.value += dt;
+
+    if (!governed && uTime.value > 4.0) {     /* 跳过入场扫描那几秒 */
+      if (!perfT0) perfT0 = performance.now();
+      perfN++;
+      if (performance.now() - perfT0 > 3000) govern(perfN / ((performance.now() - perfT0) / 1000));
+    }
 
     camera.position.x = -smooth.x * 26;
     /* 往下沉，不是往上浮：内容向上滚过去，造景就该从画面上方移出去。
@@ -2910,7 +2935,6 @@ export function createAquascape(
     emitSpray(dt);
 
     renderer.render(scene, camera);
-    rendererFront.render(sceneFront, camera);
     if (++frames === 2) window.__ready = true;
   }
 
@@ -3010,7 +3034,7 @@ export function createAquascape(
       window.removeEventListener("scroll", readScroll);
       window.removeEventListener("resize", readScroll);
       window.removeEventListener("resize", layout);
-      [scene, sceneFront].forEach(function (sc) {
+      [scene].forEach(function (sc) {
         if (!sc) return;
         sc.traverse(function (o) {
           if (o.geometry) o.geometry.dispose();
@@ -3020,7 +3044,6 @@ export function createAquascape(
         });
       });
       if (renderer) renderer.dispose();
-      if (rendererFront) rendererFront.dispose();
     },
   };
 }

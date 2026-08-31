@@ -15,10 +15,12 @@ function webglAvailable(): boolean {
 /**
  * 水下草缸首页。
  *
- * 分层是三明治：背景画布 → 内容 → 前景画布，鱼因此既能从卡片后面游过、
- * 也能从卡片前面掠过。要让这层关系成立，画布和内容必须待在**同一个层叠上下文**里，
- * 所以这里刻意不用一个 isolation 容器把画布裹起来 —— 它们和 <main> 一样直接挂在根上，
- * 靠 z-index 排前后（见 aquascape.css 顶部的分层表）。
+ * 单画布：画布（z3）压在沉卡之上、浮卡与标题（z7）之下。近景鱼的 z 就在
+ * 镜头跟前，深度上自然画在全部造景与沉卡内容之前 —— 曾经为"鱼在卡片前"
+ * 做过双画布三明治，后来发现两块画布之间已没有任何 DOM，纯付一块全屏
+ * 缓冲的合成税（实测 7ms+/帧），遂并回。画布和内容必须待在**同一个
+ * 层叠上下文**里（苔藓要压住沉卡、圆钮要浮出画布），所以这里刻意不用
+ * isolation 容器裹画布，靠 z-index 排前后（见 aquascape.css 顶部分层表）。
  *
  * WebGL 不可用时画布不渲染，内容照常可读。
  */
@@ -26,7 +28,6 @@ export default function Aquascape() {
   const waterRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLCanvasElement>(null);
-  const frontRef = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => setEnabled(webglAvailable()), []);
@@ -41,12 +42,11 @@ export default function Aquascape() {
   useEffect(() => {
     if (!enabled) return;
     const back = backRef.current;
-    const front = frontRef.current;
     const water = waterRef.current;
     const stage = stageRef.current;
-    if (!back || !front || !water || !stage) return;
+    if (!back || !water || !stage) return;
 
-    const handle = createAquascape(back, front, water, stage);
+    const handle = createAquascape(back, water, stage);
     return () => handle.dispose();
   }, [enabled]);
 
@@ -60,8 +60,6 @@ export default function Aquascape() {
       {enabled && <canvas ref={backRef} className="aq-scene" aria-hidden="true" />}
 
       <Overlay />
-
-      {enabled && <canvas ref={frontRef} className="aq-scene-front" aria-hidden="true" />}
     </>
   );
 }

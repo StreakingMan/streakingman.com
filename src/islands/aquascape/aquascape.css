@@ -5,11 +5,12 @@
  * 原页面（MIT, Copyright (c) 2026 Meng To），只保留场景定位所必需的部分。
  *
  * ── 分层 ────────────────────────────────────────────────────────────
- * 三明治：两块画布都是透明的，只有几何体处不透明，内容夹在中间。
+ * 单画布：画布透明，只有几何体处不透明。近景鱼靠 3D 深度画在造景与
+ * 沉卡内容之前，不再单开前景画布（曾经的三明治在两块画布之间已没有
+ * 任何 DOM，纯付一块全屏缓冲的合成税，实测 7ms+/帧）。
  *
  *   z 7    dock / 标题 / 数据 / 角标 / 浮卡   压在最上，始终可读可点
- *   z 6    前景画布                          近景鱼 —— 从沉卡上掠过
- *   z 3    背景画布                          造景 + 主鱼群
+ *   z 3    画布                              造景 + 全部鱼群，压过沉卡
  *   auto   沉卡（底板 + 文字，整块）         沉在画布之下，苔藓披在它肩上
  *   z 0    水体底色
  *
@@ -74,21 +75,13 @@
   pointer-events: none;
 }
 
-.aq-scene,
-.aq-scene-front {
+.aq-scene {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-.aq-scene {
   z-index: 3;
-}
-
-.aq-scene-front {
-  z-index: 6;
 }
 
 /* 页面锁成一屏，UI 才能用 absolute 铺满视口（fixed 会开层叠上下文，见顶部说明）。
@@ -176,8 +169,9 @@
 .aq-ghost {
   position: absolute;
   z-index: 1;
-  left: calc(6 * var(--u) + var(--parx, 0) * 4px);
-  bottom: calc(-64 * var(--u) - var(--pary, 0) * 3px);
+  left: calc(6 * var(--u));
+  bottom: calc(-64 * var(--u));
+  transform: translate3d(calc(var(--parx, 0) * 4px), calc(var(--pary, 0) * 3px), 0);
   font-size: calc(310 * var(--u));
   line-height: 0.78;
   font-weight: 400;
@@ -280,17 +274,23 @@
 /* ── 大标题与副文 ───────────────────────────────────────────────── */
 /* ── 指针视差 ────────────────────────────────────────────────────
    引擎每帧把阻尼后的指针写进 body 的 --parx/--pary（-1 ~ 1），
-   各元素乘自己的系数叠进 left/top。系数即"离玻璃的远近"：
+   各元素乘自己的系数。系数即"离玻璃的远近"：
    浮卡最近动得最多，沉卡在造景里跟着景走，幽灵水印最深几乎不动。
-   刻意不用 transform —— 沉卡一旦有 transform 就自成层叠上下文，
-   圆钮(z7)会被锁进卡片内部、浮不到画布之上，遮挡戏法就塌了。
-   窄屏的媒体查询整段重写 left/top，视差自然失效（触屏也没有指针）。 */
+
+   实现分两路：
+   · 显式 z-index 的元素（标题/数据/浮卡/圆环/水印）本来就是层叠上下文，
+     用 transform —— 纯合成器动画，动鼠标零布局开销；
+   · 沉卡（z auto）碰不得 transform：一旦有就自成层叠上下文，
+     圆钮(z7)会被锁进卡片内部、浮不到画布之上，遮挡戏法就塌了；
+     CTA 的 hover 自带 transform，也走 left/top 免得打架。
+   窄屏的媒体查询整段重写定位，视差自然失效（触屏也没有指针）。 */
 
 .aq-title {
   position: absolute;
   z-index: 7;
-  left: calc(46 * var(--u) + var(--parx, 0) * 8px);
-  top: calc(202 * var(--u) + var(--pary, 0) * 5px);
+  left: calc(46 * var(--u));
+  top: calc(202 * var(--u));
+  transform: translate3d(calc(var(--parx, 0) * 8px), calc(var(--pary, 0) * 5px), 0);
   margin: 0;
   font-size: calc(63 * var(--u));
   line-height: calc(65 * var(--u));
@@ -313,8 +313,9 @@
 .aq-lede {
   position: absolute;
   z-index: 7;
-  left: calc(520 * var(--u) + var(--parx, 0) * 8px);
-  top: calc(196 * var(--u) + var(--pary, 0) * 5px);
+  left: calc(520 * var(--u));
+  top: calc(196 * var(--u));
+  transform: translate3d(calc(var(--parx, 0) * 8px), calc(var(--pary, 0) * 5px), 0);
   width: calc(208 * var(--u));
   font-size: calc(16.5 * var(--u));
   line-height: calc(22 * var(--u));
@@ -370,9 +371,9 @@
   gap: calc(9 * var(--u));
 }
 
-.aq-stat--a { left: calc(1250 * var(--u) + var(--parx, 0) * 16px); top: calc(216 * var(--u) + var(--pary, 0) * 10px); }
-.aq-stat--b { left: calc(1346 * var(--u) + var(--parx, 0) * 18px); top: calc(326 * var(--u) + var(--pary, 0) * 12px); }
-.aq-stat--c { left: calc(1268 * var(--u) + var(--parx, 0) * 20px); top: calc(436 * var(--u) + var(--pary, 0) * 13px); }
+.aq-stat--a { left: calc(1250 * var(--u)); top: calc(216 * var(--u)); transform: translate3d(calc(var(--parx, 0) * 16px), calc(var(--pary, 0) * 10px), 0); }
+.aq-stat--b { left: calc(1346 * var(--u)); top: calc(326 * var(--u)); transform: translate3d(calc(var(--parx, 0) * 18px), calc(var(--pary, 0) * 12px), 0); }
+.aq-stat--c { left: calc(1268 * var(--u)); top: calc(436 * var(--u)); transform: translate3d(calc(var(--parx, 0) * 20px), calc(var(--pary, 0) * 13px), 0); }
 
 .aq-stat__mark {
   width: calc(32 * var(--u));
@@ -440,8 +441,9 @@
 .aq-card--note {
   z-index: 7;
   /* 浮在最前的玻璃层，动得最多 */
-  left: calc(1237 * var(--u) + var(--parx, 0) * 24px);
-  top: calc(482 * var(--u) + var(--pary, 0) * 16px);
+  left: calc(1237 * var(--u));
+  top: calc(482 * var(--u));
+  transform: translate3d(calc(var(--parx, 0) * 24px), calc(var(--pary, 0) * 16px), 0);
   width: calc(328 * var(--u));
   height: calc(310 * var(--u));
 }
@@ -561,8 +563,9 @@
 .aq-orb {
   position: absolute;
   z-index: 7;
-  left: calc(187 * var(--u) + var(--parx, 0) * 12px);
-  top: calc(431 * var(--u) + var(--pary, 0) * 8px);
+  left: calc(187 * var(--u));
+  top: calc(431 * var(--u));
+  transform: translate3d(calc(var(--parx, 0) * 12px), calc(var(--pary, 0) * 8px), 0);
   width: calc(170 * var(--u));
   height: calc(170 * var(--u));
   display: grid;
@@ -619,6 +622,16 @@
     --u: calc(100vw / 760);
     height: auto;
     overflow: visible;
+  }
+
+  /* 窄屏是文档流布局，指针视差的 transform 全部归零 */
+  .aq-title,
+  .aq-lede,
+  .aq-ghost,
+  .aq-stat,
+  .aq-orb,
+  .aq-card--note {
+    transform: none;
   }
 
   .aq-stage {

@@ -1,0 +1,25 @@
+---
+// ICP 备案号（src/config.ts 的 icp）。空着就什么都不渲染。
+import config from "@/config";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{
+  config.icp && (
+    <p class:list={["text-xs text-muted-foreground", className]} data-pagefind-ignore>
+      <a
+        href="https://beian.miit.gov.cn/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-foreground"
+      >
+        {config.icp}
+      </a>
+    </p>
+  )
+}

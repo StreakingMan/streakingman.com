@@ -23,6 +23,8 @@ interface Config {
     github: string;
     blog: string;
   };
+  /** ICP 备案号，如「浙ICP备xxxxxxxx号-1」。空着就不显示；填上后所有页面底部出现、链接到工信部备案系统 */
+  icp: string;
 }
 
 const config: Config = {
@@ -106,6 +108,8 @@ const config: Config = {
     // 博客已并入本仓库，指向站内 /blog（旧域名 blog.streakingman.com 做重定向）
     blog: "/blog",
   },
+  // 备案审核中（阿里云订单 2030894632625），号下来后填这里，见 docs/self-host.md
+  icp: "",
 };
 
 export default config;

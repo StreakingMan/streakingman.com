@@ -1,0 +1,53 @@
+# 推 main → 构建 dist/ → 推到阿里云 ECS（docs/self-host.md）。
+# 服务器上部署用户 site-deploy 的密钥被钉死在 /usr/local/bin/site-deploy（deploy/site-deploy.sh）：
+# 只能「收一个 tar 包、解到新目录、换软链」，或回滚 / 列版本，跑不了别的命令、也不能转发端口。
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  HOST: 8.136.213.19
+  # 服务器的 ED25519 主机公钥（公开信息，钉死防中间人；换机器要一起改）
+  KNOWN_HOST: 8.136.213.19 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGP3o4sumtVRqrvSLf2fzlF5f/5RPBql6p1854mBZgAo
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: 推到 ECS
+        env:
+          SITE_DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SITE_DEPLOY_KEY" > ~/.ssh/site_deploy
+          chmod 600 ~/.ssh/site_deploy
+          echo "$KNOWN_HOST" > ~/.ssh/known_hosts
+          ssh_opts=(-i ~/.ssh/site_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15)
+          tar -C dist -czf - . | ssh "${ssh_opts[@]}" "site-deploy@$HOST" deploy "$GITHUB_SHA"
+          ssh "${ssh_opts[@]}" "site-deploy@$HOST" list

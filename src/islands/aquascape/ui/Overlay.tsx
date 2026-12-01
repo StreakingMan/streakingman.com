@@ -142,7 +142,17 @@ export default function Overlay() {
           </a>
         </article>
 
-        <p className="aq-sig">© StreakingMan</p>
+        <p className="aq-sig">
+          © StreakingMan
+          {config.icp && (
+            <>
+              {" · "}
+              <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+                {config.icp}
+              </a>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );

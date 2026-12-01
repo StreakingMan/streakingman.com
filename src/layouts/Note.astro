@@ -2,6 +2,7 @@
 import Base from "./Base.astro";
 import SiteNav from "@/components/SiteNav.astro";
 import Icon from "@/components/Icon.astro";
+import Beian from "@/components/Beian.astro";
 
 interface Props {
   title: string;
@@ -91,5 +92,7 @@ const fmt = (d: Date) =>
         <slot name="after" />
       </article>
     </main>
+
+    <Beian class="container mx-auto px-4 pb-6 text-center" />
   </div>
 </Base>

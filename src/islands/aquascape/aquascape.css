@@ -616,6 +616,15 @@
   text-shadow: 0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(10, 14, 8, 0.75);
 }
 
+.aq-sig a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.aq-sig a:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* ── 窄屏：绝对定位那套换成一列 ─────────────────────────────────── */
 @media (max-width: 900px) {
   .aq-page {

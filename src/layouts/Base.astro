@@ -7,12 +7,14 @@ interface Props {
   description?: string;
 }
 
-const SITE_NAME = "StreakingMan";
+// 网站名称与 ICP 备案登记的一致（浙ICP备2026077549号-3「Max的世界」），StreakingMan 是作者名
+const SITE_NAME = "Max的世界";
+const AUTHOR = "StreakingMan";
 const DEFAULT_DESCRIPTION =
   "搬砖码农 / AI想法专家 / 3D打印炒面师 / 独立游戏文件夹选手 / 雕猫&哦多茄铲屎官 / 100x Engineer";
 
 const { title, description = DEFAULT_DESCRIPTION } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME}的主页`;
+const pageTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${AUTHOR}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -24,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.ico" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={SITE_NAME} />
+    <meta name="author" content={AUTHOR} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />

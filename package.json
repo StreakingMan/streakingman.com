@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist && node scripts/gen-llms.mjs",
+    "build": "astro build",
     "build:astro": "astro build",
     "preview": "astro preview",
     "astro": "astro"

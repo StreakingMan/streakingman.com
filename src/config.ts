@@ -108,8 +108,8 @@ const config: Config = {
     // 博客已并入本仓库，指向站内 /blog（旧域名 blog.streakingman.com 做重定向）
     blog: "/blog",
   },
-  // 备案审核中（阿里云订单 2030894632625），号下来后填这里，见 docs/self-host.md
-  icp: "",
+  // 网站备案号（主体 浙ICP备2026077549号，本站是 -3），阿里云订单 2030894632625，2026-12 通过
+  icp: "浙ICP备2026077549号-3",
 };
 
 export default config;

@@ -1,6 +1,7 @@
 # streakingman.com
 
-个人站点 —— 主页 / 作品 / 知识库 / 博客 / 猫咪相册。
+个人站点。**重做中**：现在线上只有一张临时名片（`src/pages/index.astro`：简介 + 项目，标注建设中）；
+原来的 3D 首页、博客、知识库、猫咪、作品页已下线，代码在 git 历史里（`a4fd1d0` 及以前）。
 
 技术栈：**Astro 7** · Tailwind CSS 4 · Content Collections（Git 即 CMS）·
 Pagefind 全文搜索 · React 19 + react-three-fiber（首页 WebGL island）。

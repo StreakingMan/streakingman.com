@@ -1,25 +1,153 @@
 ---
+// 主站重做期间的临时首页：一页简介 + 项目，信息取自 GitHub 主页 README（StreakingMan/StreakingMan）。
+// 旧的 3D 首页、博客、知识库、猫咪、作品页已下线，代码在 git 历史里（a4fd1d0 及以前）。
 import Base from "@/layouts/Base.astro";
-import Aquascape from "@/islands/aquascape/Aquascape";
 import Beian from "@/components/Beian.astro";
+
+interface Item {
+  name: string;
+  year: string;
+  desc: string;
+  tech: string[];
+  href: string;
+  /** 链接的去处，显示在卡片右下角 */
+  cta: string;
+  stars?: number;
+  status?: "构建中" | "已归档";
+}
+
+const projects: Item[] = [
+  {
+    name: "手绘涂鸦大乱斗",
+    year: "2026",
+    desc: "画零件、拼战机、自动对撞",
+    tech: ["微信小游戏", "planck.js", "Canvas 2D"],
+    href: "/doodle-wars-qrcode.jpg",
+    cta: "小程序码",
+  },
+  {
+    name: "重力律动方块",
+    year: "2026",
+    desc: "俄罗斯方块 × 配重物理 × 音乐律动",
+    tech: ["微信小游戏", "Physics", "WebAudio"],
+    href: "https://gravity-tetris.vercel.app",
+    cta: "在线玩",
+  },
+  {
+    name: "home-jarvis",
+    year: "2026",
+    desc: "把 Home Assistant 改造成家庭贾维斯",
+    tech: ["Home Assistant", "LLM"],
+    href: "https://github.com/StreakingMan/home-jarvis",
+    cta: "GitHub",
+    status: "构建中",
+  },
+  {
+    name: "德州扑克教学",
+    year: "2025",
+    desc: "WebRTC 多人教学，几乎全由 AI 写",
+    tech: ["Vue 3.5", "WebRTC"],
+    href: "https://texas.streakingman.com",
+    cta: "在线",
+    stars: 7,
+  },
+  {
+    name: "能解出来的羊了个羊",
+    year: "2022",
+    desc: "可自定义主题的消除小游戏",
+    tech: ["React 18", "Vite"],
+    href: "https://solvable-sheep-game.streakingman.com",
+    cta: "在线",
+    stars: 407,
+    status: "已归档",
+  },
+  {
+    name: "长颈鹿待办",
+    year: "2022",
+    desc: "练手三板斧之 todolist，长颈鹿会动",
+    tech: ["React", "GSAP"],
+    href: "https://todo.streakingman.com",
+    cta: "在线",
+    stars: 4,
+    status: "已归档",
+  },
+  {
+    name: "Vue3 简历编辑器",
+    year: "2021",
+    desc: "拖拽、对齐、分页、打印的可视化画布",
+    tech: ["Vue 3", "Vuetify"],
+    href: "https://resume-editor.streakingman.com",
+    cta: "在线",
+    stars: 47,
+    status: "已归档",
+  },
+];
 ---
 
-{/* 首页是一缸水：固定的水下造景做背景，内容随滚动从中穿过。
-    分层与遮挡关系见 islands/aquascape/aquascape.css 顶部。 */}
-<Base>
-  <Aquascape client:only="react" />
+<Base description="StreakingMan：前端出身，在学着成为 AI Native Engineer。主站重做中。">
+  <div class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-12 sm:py-20">
+    <p
+      class="mb-10 inline-flex w-fit items-center gap-2 rounded-full border border-dashed border-orange-500/60 px-3 py-1 text-sm text-orange-600 dark:text-orange-400"
+    >
+      <span class="h-2 w-2 animate-pulse rounded-full bg-orange-500"></span>
+      主站重做中 · 这是一张临时名片
+    </p>
 
-  {/* JS 禁用 / WebGL 不可用时的兜底：3D 不渲染，但内容层本身是普通 DOM，
-      仍然可读。这里只补一份纯静态的导航。 */}
-  <noscript>
-    <div style="padding: 4rem 1.5rem; text-align: center; color: #eaf6f1">
-      <h1>StreakingMan</h1>
-      <p>本站首页是一个 3D 水下场景，需要启用 JavaScript。你仍可以访问：</p>
-      <p>
-        <a href="/blog">博客</a> · <a href="/garden">知识库</a> ·
-        <a href="/cats">猫咪</a> · <a href="/projects">项目</a>
+    <header>
+      <h1 class="text-4xl font-bold sm:text-5xl">StreakingMan</h1>
+      <p class="mt-3 text-lg">在学着成为 AI Native Engineer</p>
+      <p class="mt-1 text-muted-foreground">前端出身 · 杭州 · 互联网时代，每个人都在裸奔。</p>
+      <p class="mt-5 flex gap-4 text-sm">
+        <a class="underline-offset-4 hover:text-orange-500 hover:underline" href="https://github.com/StreakingMan" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
+    </header>
+
+    <main class="mt-14 flex-1">
+      <h2 class="mb-5 text-sm tracking-widest text-muted-foreground">我的项目</h2>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {
+          projects.map((p) => (
+            <li>
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  "flex h-full flex-col rounded-xl border p-4 transition-colors hover:border-orange-500/60",
+                  p.status === "已归档" && "opacity-75",
+                ]}
+              >
+                <div class="flex items-baseline justify-between gap-3">
+                  <h3 class="font-bold">{p.name}</h3>
+                  <span class="shrink-0 text-xs text-muted-foreground">
+                    {p.year}
+                    {p.stars ? ` · ★ ${p.stars}` : ""}
+                  </span>
+                </div>
+                <p class="mt-1.5 text-sm text-muted-foreground">{p.desc}</p>
+                <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+                  <span class="flex flex-wrap gap-1.5">
+                    {p.status && (
+                      <span class="rounded-full bg-orange-500/10 px-2 py-0.5 text-xs text-orange-600 dark:text-orange-400">
+                        {p.status}
+                      </span>
+                    )}
+                    {p.tech.map((t) => (
+                      <span class="rounded-full bg-muted px-2 py-0.5 text-xs">{t}</span>
+                    ))}
+                  </span>
+                  <span class="shrink-0 text-xs text-orange-600 dark:text-orange-400">{p.cta} →</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+
+    <footer class="mt-16 flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground">
+      <p>© {new Date().getFullYear()} StreakingMan · Made in Hangzhou</p>
       <Beian />
-    </div>
-  </noscript>
+    </footer>
+  </div>
 </Base>

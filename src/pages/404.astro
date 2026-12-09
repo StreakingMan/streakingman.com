@@ -1,23 +1,13 @@
 ---
 import Base from "@/layouts/Base.astro";
-import SiteNav from "@/components/SiteNav.astro";
-import Footer from "@/components/Footer.astro";
+import Beian from "@/components/Beian.astro";
 ---
 
 <Base title="页面不存在" description="这个页面不存在或已经搬走了。">
-  <div class="flex min-h-screen flex-col">
-    <SiteNav />
-    <main class="container mx-auto flex flex-1 flex-col items-center justify-center gap-4 px-4 py-20 text-center">
-      <p class="text-6xl font-bold text-orange-500">404</p>
-      <p class="text-muted-foreground">这个页面不存在，或者已经搬走了。</p>
-      <p class="flex flex-wrap justify-center gap-4 text-sm">
-        <a class="hover:text-orange-500" href="/">首页</a>
-        <a class="hover:text-orange-500" href="/blog">博客</a>
-        <a class="hover:text-orange-500" href="/garden">知识库</a>
-        <a class="hover:text-orange-500" href="/projects">作品</a>
-        <a class="hover:text-orange-500" href="/cats">猫咪</a>
-      </p>
-    </main>
-    <Footer />
+  <div class="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
+    <p class="text-6xl font-bold text-orange-500">404</p>
+    <p class="text-muted-foreground">主站正在重做，原来的博客、知识库等页面暂时下线了。</p>
+    <a class="text-sm hover:text-orange-500" href="/">← 回首页</a>
+    <Beian class="mt-10" />
   </div>
 </Base>

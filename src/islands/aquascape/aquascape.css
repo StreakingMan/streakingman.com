@@ -621,6 +621,15 @@
   text-decoration: none;
 }
 
+/* 公安备案号前的警徽，和字一样高 */
+.aq-sig__badge {
+  display: inline-block;
+  height: 1.1em;
+  width: auto;
+  margin-right: 0.25em;
+  vertical-align: -0.2em;
+}
+
 .aq-sig a:hover {
   color: rgba(255, 255, 255, 0.85);
 }

@@ -156,6 +156,7 @@ export default function Overlay() {
             <>
               {" · "}
               <a href={gonganUrl(config.gongan)} target="_blank" rel="noopener noreferrer">
+                <img className="aq-sig__badge" src="/gongan.png" alt="" />
                 {config.gongan}
               </a>
             </>

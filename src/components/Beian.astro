@@ -21,6 +21,7 @@ const linkClass = "transition-colors hover:text-foreground";
       {config.icp && config.gongan && <span class="mx-1.5">·</span>}
       {config.gongan && (
         <a href={gonganUrl(config.gongan)} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          <img src="/gongan.png" alt="" width="12" height="13" class="mr-1 inline-block align-[-2px]" />
           {config.gongan}
         </a>
       )}

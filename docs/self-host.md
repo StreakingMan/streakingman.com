@@ -25,7 +25,7 @@
 - **Caddy**（`doodle-wars/deploy/prod/Caddyfile` 末尾）：`streakingman.com` 走 `file_server` + zstd/gzip，
   `/_astro/*`（带内容哈希）缓存一年 `immutable`，其余每次回源校验；404 返回站点的 `/404.html`；
   `www.streakingman.com` 301 到主域名。容器内另有 `http://:8081` 同一份站点，备案期间用它验内容。
-- **备案号**：`src/config.ts` 的 `icp`，空着不显示；填上后所有页面底部出现、链接到 `https://beian.miit.gov.cn/`。
+- **备案号**：`src/config.ts` 的 `icp`（ICP 备案，链接到 `https://beian.miit.gov.cn/`）与 `gongan`（公安联网备案，链接到 `beian.mps.gov.cn` 的查询页），各自空着不显示；填上后所有页面底部出现。
 
 ### 常用操作
 
@@ -64,7 +64,7 @@ scp -i ~/.ssh/doodle_aliyun deploy/site-deploy.sh root@8.136.213.19:/usr/local/b
    ```
    （Caddy 失败后最多重试 30 天，备案拖得久可能已经放弃了，restart 一下就会重新申请。）
 3. **填备案号**：`src/config.ts` 的 `icp` 填「浙ICP备xxxxxxxx号-1」这样的完整号，推 main，自动部署。
-   去首页和任意一篇文章底部确认能看到、点得开工信部的网站。（公安备案另算，要做的话再加。）
+   去首页和任意一篇文章底部确认能看到、点得开工信部的网站。公安联网备案号（浙公网安备33010902005521号）填在 `gongan`，跟在 ICP 备案号后面。
 4. **停掉 Vercel 上本站的生产部署**：Vercel 控制台里这个项目断开 Git 自动部署或删掉项目，移除 `streakingman.com` / `www` 两个域名；
    仓库里的 `vercel.json` 可以一起删。
 

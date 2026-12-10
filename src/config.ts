@@ -25,6 +25,8 @@ interface Config {
   };
   /** ICP 备案号，如「浙ICP备xxxxxxxx号-1」。空着就不显示；填上后所有页面底部出现、链接到工信部备案系统 */
   icp: string;
+  /** 公安联网备案号，如「浙公网安备xxxxxxxxxxxxxx号」。空着就不显示；填上后跟在 ICP 备案号后面、链接到全国互联网安全管理服务平台的查询页 */
+  gongan: string;
 }
 
 const config: Config = {
@@ -110,6 +112,13 @@ const config: Config = {
   },
   // 网站备案号（主体 浙ICP备2026077549号，本站是 -3），阿里云订单 2030894632625，2026-12 通过
   icp: "浙ICP备2026077549号-3",
+  // 公安联网备案号，2026-12 通过
+  gongan: "浙公网安备33010902005521号",
 };
+
+/** 公安备案号在全国互联网安全管理服务平台上的查询页（号里的数字就是查询码） */
+export function gonganUrl(gongan: string): string {
+  return `https://beian.mps.gov.cn/#/query/webSearch?code=${gongan.replace(/\D/g, "")}`;
+}
 
 export default config;

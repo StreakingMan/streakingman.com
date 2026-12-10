@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import config from "@/config";
+import config, { gonganUrl } from "@/config";
 import { fetchManifest } from "../content";
 import type { Manifest } from "../types";
 
@@ -149,6 +149,14 @@ export default function Overlay() {
               {" · "}
               <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
                 {config.icp}
+              </a>
+            </>
+          )}
+          {config.gongan && (
+            <>
+              {" · "}
+              <a href={gonganUrl(config.gongan)} target="_blank" rel="noopener noreferrer">
+                {config.gongan}
               </a>
             </>
           )}

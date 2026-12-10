@@ -1,25 +1,29 @@
 ---
-// ICP 备案号（src/config.ts 的 icp）。空着就什么都不渲染。
-import config from "@/config";
+// 备案号：ICP 备案（src/config.ts 的 icp）与公安联网备案（gongan），各自空着就不渲染那一个，都空就什么都不渲染。
+import config, { gonganUrl } from "@/config";
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
+const linkClass = "transition-colors hover:text-foreground";
 ---
 
 {
-  config.icp && (
+  (config.icp || config.gongan) && (
     <p class:list={["text-xs text-muted-foreground", className]} data-pagefind-ignore>
-      <a
-        href="https://beian.miit.gov.cn/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="transition-colors hover:text-foreground"
-      >
-        {config.icp}
-      </a>
+      {config.icp && (
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class={linkClass}>
+          {config.icp}
+        </a>
+      )}
+      {config.icp && config.gongan && <span class="mx-1.5">·</span>}
+      {config.gongan && (
+        <a href={gonganUrl(config.gongan)} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          {config.gongan}
+        </a>
+      )}
     </p>
   )
 }

@@ -8,7 +8,7 @@ Pagefind 全文搜索 · React 19 + react-three-fiber（首页 WebGL island）�
 阅读类页面 0 KB 框架 JS；WebGL 仅首页、以 `client:only` island 加载，独立 chunk。
 
 部署：推 `main` 由 GitHub Actions 构建并推到阿里云 ECS（Caddy 托管静态文件）。
-怎么跑的、备案通过后的切换清单见 [docs/self-host.md](docs/self-host.md)。
+怎么跑的、怎么回滚见 [docs/self-host.md](docs/self-host.md)。
 
 ## 开发
 
